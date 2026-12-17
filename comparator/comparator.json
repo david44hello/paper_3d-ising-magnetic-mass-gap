@@ -1,0 +1,39 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "IsingMag",
+  "definition_names": [],
+  "theorem_names": [
+    "IsingMag.sec1_exponents",
+    "IsingMag.eq_2_1_b_ratio",
+    "IsingMag.eq_2_2_consequences",
+    "IsingMag.lemma_3_2_exponents",
+    "IsingMag.lemma_3_2_first_cost",
+    "IsingMag.sec3_3_cross_ratio",
+    "IsingMag.sec4_logconvex_lower",
+    "IsingMag.eq_4_1_lattice_mass",
+    "IsingMag.sec5_4_cov_domination",
+    "IsingMag.sec5_4_contractivity",
+    "IsingMag.thm_1_1_gap_law",
+    "IsingMag.sec6_1_logconvex_decay",
+    "IsingMag.sec6_2_recursion",
+    "IsingMag.sec6_3_choice_of_r",
+    "IsingMag.thm_1_2_length_exponent",
+    "IsingMag.thm_1_3_magnetization",
+    "IsingMag.thm_1_3_pressure",
+    "IsingMag.sec7_2_edge_factor",
+    "IsingMag.sec7_2_asano_contraction",
+    "IsingMag.sec7_2_finite_lee_yang",
+    "IsingMag.sec7_3_beta_integral",
+    "IsingMag.sec7_3_derivatives",
+    "IsingMag.thm_1_3_all_derivatives",
+    "IsingMag.cor_7_1_amplitude",
+    "IsingMag.cor_8_2_nonconstant",
+    "IsingMag.cor_8_2_strict_length"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
