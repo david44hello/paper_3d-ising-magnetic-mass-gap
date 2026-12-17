@@ -1,7 +1,7 @@
 \documentclass[11pt,reqno]{amsart}
 
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
 \usepackage[margin=1in]{geometry}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
@@ -21,84 +21,63 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[3D Ising Magnetic Mass Gap]{Any Magnetic Field Opens a 3D Ising Mass Gap and Pins Down Critical Exponents\texorpdfstring{\textsuperscript{*}}{}}
+\title[3D Ising Magnetic Mass Gap]{Any Magnetic Field Opens a 3D Ising Mass Gap and Pins Down Critical Exponents}
 \author{Dave Goel}
-\thanks{\textsuperscript{*}The author plans to replace this paper with a polished future version.}
+\dedicatory{\normalfont\footnotesize First version: December 17, 2026. This version: December 17, 2026.}
 \subjclass[2020]{Primary 82B20; Secondary 81T08, 82B27, 60K35}
 \keywords{three-dimensional Ising model, magnetic field, mass gap, critical exponents, Lee--Yang zeros, scaling limit}
 
 \begin{document}
 
-\maketitle
-
-\begin{center}
-\vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
-\end{center}
-\vspace{0.5\baselineskip}
-
 \begin{abstract}
-We construct the scaling limit of the nearest-neighbour Ising model
-on the cubic lattice at critical temperature in a magnetic field.
-Every nonzero scaled field gives a Euclidean invariant, reflection-positive,
-non-Gaussian field with a positive finite mass gap. The rescaled
-inverse exponential correlation length converges to that gap,
-and the ratio of the second-moment length to the exponential length
-has a limit strictly between zero and one. We prove a relative
-mixing estimate for arbitrary spin events at the magnetic scale.
-The key step converts a susceptibility bound into a contraction across
-a shell, with a gain supplied by strict anomalous decay at zero field.
-The magnetic correlation-length exponent is $1/(3-\Delta)$ and the
-critical isotherm exponent is $(3-\Delta)/\Delta$, where $\Delta$ is
-the spin dimension in the critical conformal field theory. We obtain
-pointwise scaling limits for connected spin correlations at distinct
-points and identify their integrals with thermodynamic derivatives.
-We determine the scaling of the Lee--Yang zero measure near the origin.
-Elementary steps of the proofs are verified in Lean.\footnotemark
+Magnetic perturbations of the critical Ising model have been understood in dimensions $d=2$ and $d \ge 4$, yet dimension three remained open. Here we construct the scaling limit $\Phi_t$ of the critical nearest-neighbour Ising model on $\mathbb{Z}^3$ in a uniform magnetic field $h = t/s_R$. Whenever $t \neq 0$, we prove that $\Phi_t$ is Euclidean invariant, reflection positive, and not Gaussian, and that its Osterwalder--Schrader Hamiltonian has a simple vacuum and a finite positive mass gap $\mathfrak{m}(t) > 0$. We also prove that $R m_{\mathrm{lat}}(t/s_R) \to \mathfrak{m}(t)$ as $R \to \infty$, and that $\xi_2(h)/\xi_{\mathrm{exp}}(h)$ tends to a finite limit strictly inside $(0,1)$. By combining a shell bound with a GHS susceptibility estimate we establish uniform relative mixing at the magnetic scale $R$. Using the zero-field spin dimension $\Delta \in (\tfrac12,\tfrac34)$, we prove that $\nu_h = 1/(3-\Delta)$ and $\delta = (3-\Delta)/\Delta$, establish pointwise $n$-point limits and susceptibility sum rules, and find how the Lee--Yang measure $\mu$ scales near $0$. Elementary steps of the proofs are verified in Lean.\footnotemark
 \end{abstract}
-\footnotetext{Lean's mathematical library does not yet contain Ising Gibbs states or the Osterwalder--Schrader reconstruction, so the constructions of Theorems 1.1 and 1.2 are not formalized; selected deductions of the paper are, and they are checked with lake comparator using nanoda 0.4.32. The magnetic exponents, the gap law of Theorem 1.1, the correlation-length exponent of Theorem 1.2, the equation of state of Theorem 1.3 with the convergence of all derivatives, the finite Lee--Yang theorem, the beta integral of Section 7, the decay and recursion steps of Sections 3--6 and the moment inequality behind Corollary 8.2 are proved in Lean 4, with the inputs that the paper takes from~\cite{CFT} (the zero-field scale estimates) or derives from its constructions (among them the bounded holomorphic extensions of Section 7) as hypotheses. Lean source: \url{https://github.com/david44hello/paper_3d-ising-magnetic-mass-gap/tree/v201/lean}}
 
-\section{Introduction: the magnetic perturbation}
+\maketitle
+\footnotetext[1]{Lean's mathematical library does not yet contain Ising Gibbs states or the Osterwalder--Schrader reconstruction, so the constructions of Theorems 1.1 and 1.2 are not formalized; selected deductions of the paper are, and they are checked with lake comparator using nanoda 0.4.32. The magnetic exponents, the gap law of Theorem 1.1, the correlation-length exponent of Theorem 1.2, the equation of state of Theorem 1.3 with the convergence of all derivatives, the finite Lee--Yang theorem, the beta integral of Section 7, the decay and recursion steps of Sections 3--6 and the moment inequality behind Corollary 8.2 are proved in Lean 4, with the inputs that the paper takes from~\cite{CFT} (the zero-field scale estimates) or derives from its constructions (among them the bounded holomorphic extensions of Section 7) as hypotheses. Lean source: \url{https://github.com/david44hello/paper_3d-ising-magnetic-mass-gap/tree/v2/lean}}
 
-At the critical temperature, a small magnetic field aligns spins over
-a large distance. Our question is whether this distance also controls
-the loss of dependence between \emph{whole configurations}. We give a
-uniform estimate of this kind and use it to pass from a magnetic
-perturbation of bounded support to a massive field on all of
-$\mathbb R^3$.
+\section{Introduction}
 
-We work with the nearest-neighbour ferromagnet on $\mathbb Z^3$,
-with spins $\sigma_x\in\{-1,1\}$ and Gibbs weights proportional to
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_ising_mass_gap.pdf}
+\caption{Normalized magnetic mass scaling $\mathfrak{m}(t)/\mathfrak{m}(1)$ against scaled magnetic field $t$ for the critical Ising model at $\beta = \beta_c$, which is symmetric under $t \mapsto -t$. (a)~Previously known laws are $|t|^{8/15}$ in $d=2$~\cite{CJN,JK}, lattice mass scaling $h^{1/3+o(1)}$ for $d \ge 4$~\cite{Panis} (plotted as $|t|^{1/3}$ for reference), and the zero-field conformal limit $\Phi$ in $d=3$ at $t = 0$ where $\frac12 < \Delta < \frac34$~\cite{CFT}, but $t > 0$ in $d=3$ remained open. (b)~In this paper (Theorems~\ref{thm:field}--\ref{thm:response} and Proposition~\ref{prop:masstransfer}) we prove that a finite positive mass gap $\mathfrak{m}(t) = |t|^{1/(3-\Delta)}\mathfrak{m}(1)$ opens for every $t \neq 0$, that it matches $R m_{\mathrm{lat}}(t/s_R)$, and that our three-dimensional curve lies inside the green band $\nu_h \in (2/5, 4/9)$ between $d \ge 4$ and $d = 2$, so gapless behaviour, slower lattice tails, and exponents outside $(2/5, 4/9)$ are ruled out.}
+\label{fig:massgap}
+\end{figure}
+
+For sixty years scaling theory has predicted that a weak magnetic field $h > 0$ on the critical three-dimensional Ising model opens a finite mass gap $\mathfrak{m}(t) > 0$, turns the critical spin fluctuations into a massive field which is not Gaussian, and fixes $\nu_h$ with $\delta$ via the zero-field spin dimension $\Delta$~\cite{DC,Kadanoff,Widom}. At any fixed $h > 0$, truncated correlations on $\mathbb{Z}^3$ already decay exponentially by the Lee--Yang circle theorem~\cite{LY} and the analyticity arguments of Penrose and Lebowitz~\cite{PL}. That fixed-$h$ estimate is not enough on its own. Since it gives no uniform bound as $h \downarrow 0$ with $|x| \to \infty$, we prove instead that the magnetic scale $R$ controls how dependence between \emph{whole spin configurations} decays uniformly down to the scaling limit.
+
+Until recently, rigorous results on magnetic perturbations of the critical Ising model were known for $d \neq 3$, yet dimension three remained open. In $d=2$ Zamolodchikov~\cite{Zam} predicted an integrable $E_8$ massive spectrum; Camia, Garban and Newman constructed the critical and near-critical planar magnetization fields~\cite{CGN1,CGN2} and proved $\delta = 15$~\cite{CGN0}, after which Camia, Jiang and Newman~\cite{CJN} (with a shorter proof by Jiang and Klausen~\cite{JK}) proved exponential decay with $\nu_h = 8/15$. In $d \ge 4$ the critical limit is Gaussian~\cite{A82,ADC21,DC}, where Aizenman and Fern\'andez~\cite{AF} proved $\delta = 3$ for $d > 4$ before Panis~\cite{Panis} proved lattice mass scaling with $\nu_h = 1/3$.
+
+In $d=3$ neither two-dimensional integrability nor Gaussian triviality is available, so we start on the lattice at nonzero field from the zero-field limit $\Phi$ with $\frac12 < \Delta < \frac34$ constructed in~\cite{CFT} (contributed by T.~C.~Huang; see also~\cite{CLMX}, where a non-Gaussian subsequential limit is constructed independently). For every $t \neq 0$ we construct the unique massive limit $\Phi_t$, show that it is not Gaussian, prove that $R m_{\mathrm{lat}}(t/s_R)$ tends to $\mathfrak{m}(t)$, and fix $\nu_h = 1/(3-\Delta)$ with $\delta = (3-\Delta)/\Delta$. We also determine how $\mu$ scales near $0$, and we prove that $\lim_{h\downarrow 0}\xi_2(h)/\xi_{\mathrm{exp}}(h) < 1$ (Figure~\ref{fig:massgap}).
+
+On $\mathbb Z^3$ we consider the nearest-neighbour ferromagnet whose spins $\sigma_x\in\{-1,1\}$ have Gibbs weights proportional to
 \[
  \exp\Big(\beta_c\sum_{\langle x,y\rangle}\sigma_x\sigma_y
-                  +h\sum_x\sigma_x\Big).
+                  +h\sum_x\sigma_x\Big),
 \]
-Each unoriented bond occurs once. The critical coupling is that of
-the zero-field model. The field $h$ includes the inverse temperature.
-Our normalization is that of \cite[(1.1)]{CFT}. For real $R\ge1$ set
+where every unoriented bond is counted once, $\beta_c$ is the critical coupling at zero field, and $h$ absorbs the inverse temperature. From \cite[(1.1)]{CFT} we keep $X_R$ normalized for any real $R\ge 1$ by setting
 \begin{equation}\label{eq:norm}
  g(x)=e^{-|x|^2},\quad
  s_R^2=\operatorname{Var}_0\Big(\sum_z g(z/R)\sigma_z\Big),\quad
  b_R=\frac{R^3}{s_R},\qquad X_R(f)=s_R^{-1}\sum_z f(z/R)\sigma_z .
 \end{equation}
-Here $|x|$ is Euclidean length. Write $Q_r(x)$ for the cube of
-maximum-norm radius $r$ about $x$, intersected with the lattice when
-appropriate, and $Q_r=Q_r(0)$. Put
+Here $|x|$ is the Euclidean norm of $x$. The quantity $s_R$ is the scale of a block spin at zero field and radius $R$, and $b_R = R^3/s_R$ is the scale factor for a single spin.
+
+For any $x$ and $r$ we let $Q_r(x)$ be the cube of radius $r$ about $x$ in the maximum norm (intersected with $\mathbb Z^3$ when appropriate) and put $Q_r=Q_r(0)$. At $h=0$ we let
 \[
  G(x)=\mathbb E_0[\sigma_0\sigma_x],\qquad
  \chi_r=\sum_{x\in Q_r}G(x),\qquad A_r=\chi_r/r^3 .
 \]
-The zero-field limit $\Phi$ of $X_R$ and its spin dimension
-$\frac12<\Delta<\frac34$ are given by \cite[Theorem 1.1]{CFT}.
-Write
+Here $\chi_r$ is the zero-field susceptibility on $Q_r$, and $A_r$ is comparable to the average of $G$ on that cube. From \cite[Theorem 1.1]{CFT} we take the zero-field limit $\Phi$ of $X_R$ with $\frac12<\Delta<\frac34$, and we set
 \[
  y_h=3-\Delta,\qquad p=\Delta/y_h,\qquad \delta=1/p.
 \]
-The choice $h=t/s_R$ gives exactly the weight $\exp(t X_R(f))$
-when the field is multiplied by a compactly supported profile $f$.
+Under~\eqref{eq:norm}, if we set $h=t/s_R$ and weight spins by a smooth compactly supported profile $f$, then we obtain the tilt $\exp(t X_R(f))$.
 
 \begin{theorem}[Magnetic field]\label{thm:field}
 In the infinite-volume state at $h=t/s_R$, $X_R$ converges in law
@@ -113,15 +92,15 @@ reflection-positive time evolution has a simple vacuum and gap
 \end{theorem}
 
 \begin{theorem}[Magnetic length and mixing]\label{thm:mix}
-Let $h=t/s_R$, with $|t|$ in a compact subinterval of $(0,\infty)$.
-For nonempty $V\subset Q_a(x)$ with $1\le a\le R$, let $U$ be a set
-at maximum-norm distance $r\ge CR$ from $x$. For events $E,F$ of
-positive probability on $V,U$ respectively,
+Let $h=t/s_R$, with $|t|$ in a compact subinterval of $(0,\infty)$, and let all constants below depend on this compact interval.
+For any $R\ge 1$, any nonempty $V\subset Q_a(x)$ with $1\le a\le R$, and any set $U$
+at maximum-norm distance $r\ge CR$ from the centre $x$ of $Q_a(x)$, every pair of events $E,F$ of
+positive probability on $V,U$ respectively satisfies
 \begin{equation}\label{eq:mix}
  \left|\log\frac{\mathbb P_h(E\cap F)}{\mathbb P_h(E)\mathbb P_h(F)}\right|
- \le C \sqrt{A_R/A_a}\,q_U e^{-c r/R},\qquad
+ \le C \sqrt{A_R/A_a}\,q_U e^{-c r/R},\quad
  q_U=\begin{cases}
- \sqrt{A_R/A_b}& U\subset Q_b(z),\ 1\le b\le R,\\
+ \sqrt{A_R/A_b}& U\subset Q_b(z)\text{ (some }z\text{)},\ 1\le b\le R,\\
  1&\text{otherwise}.
  \end{cases}
 \end{equation}
@@ -155,225 +134,154 @@ $x=\sin^2\theta$ for zeros at $h=i\theta$ modulo $i\pi$, satisfies
 \]
 \end{theorem}
 
-The critical exponent here is magnetic, with temperature held fixed.
-The normalization retains any slowly varying factor in the zero-field
-lattice correlations. The planar magnetic mass problem was treated
-by Camia, Jiang and Newman \cite{CJN}, with another approach in
-\cite{JK}. Panis \cite{Panis} treats dimensions at least four.
-Our argument uses the full three-dimensional critical limit in
-\cite{CFT} to identify the continuum field. For the exponential
-estimate we need only the quantitative lattice estimates there.
-The role of the dimension is visible in the shell calculation.
-A shell has two-dimensional area, whereas critical susceptibility
-grows strictly more slowly than the square of the radius.
+\begin{table}[t]
+\centering
+\caption{Proved magnetic-perturbation results at $\beta = \beta_c$ across dimensions (a dash indicates a statement not established in the cited literature; here $\alpha = (1+p)/2$).}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & $d = 2$ & $d = 3$ (this paper) & $d \ge 4$ \\
+\midrule
+Spin dimension $\Delta$ & $1/8$ & $\frac{1}{2} < \Delta < \frac{3}{4}$ \cite{CFT} & $(d-2)/2$ \\
+Massive limit $\Phi_t$ ($t \neq 0$) & Constructed \cite{CGN2} & Unique, non-Gaussian (Thm.~\ref{thm:field}) & --- \\
+Continuum mass gap $\mathfrak{m}(t)$ & $C|t|^{8/15}$ \cite{CJN} & $|t|^{1/(3-\Delta)}\mathfrak{m}(1)$ (Thm.~\ref{thm:field}) & --- \\
+Magnetic length exponent $\nu_h$ & $8/15$ \cite{CJN,JK} & $1/(3-\Delta) \in (2/5, 4/9)$ (Thm.~\ref{thm:mix}) & $1/3$ \cite{Panis} \\
+Critical isotherm $\delta$ & $15$ \cite{CGN0} & $(3-\Delta)/\Delta \in (3, 5)$ (Thm.~\ref{thm:response}) & $3$ ($d>4$) \cite{AF} \\
+Limit $R m_{\mathrm{lat}} \to \mathfrak{m}(t)$ & --- (order only \cite{CJN}) & Proved (Thm.~\ref{thm:mix}, Prop.~\ref{prop:masstransfer}) & --- \\
+Lee--Yang measure near $0$ & --- & $\frac{M\sin(\pi\alpha)}{\pi\alpha} u^{\alpha}$ scaling (Thm.~\ref{thm:response}) & --- \\
+Length ratio $\lim \xi_2/\xi_{\mathrm{exp}}$ & --- & Strictly in $(0, 1)$ (Cors.~\ref{cor:amplitudes}, \ref{cor:strictlength}) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Two issues require estimates beyond convergence against fixed
-test functions. A long correlation tail of very small weight
-could affect the lattice mass. Section~\ref{sec:masstransfer}
-rules this out by converting continuum decay into a bound for
-the influence of rare spin assignments. Also, the second moment of
-the covariance need not encode the same length as its exponential
-tail. In Section~\ref{sec:pointlimits} we pass to pointwise spin
-correlations, integrate the connected functions of all orders and
-prove a strict inequality between the two lengths in the limit.
+In Table~\ref{tab:summary} we collect our main theorems beside known laws in $d = 2$ and $d \ge 4$. All exponents here are magnetic at fixed $\beta_c$, and~\eqref{eq:norm} absorbs any slowly varying factor in $G(x)$. Every exponent is exact in $\Delta$, so we assign no numerical value to $\Delta$. The range $\frac12 < \Delta < \frac34$ forces $\nu_h = 1/(3-\Delta) \in (2/5, 4/9)$ and $\delta = (3-\Delta)/\Delta \in (3,5)$ strictly away from both $d=2$ and mean-field values. We use the full scaling limit from~\cite{CFT} for $\Phi_t$, but for our uniform mixing bound~\eqref{eq:mix} we need only its quantitative lattice estimates.
+
+We gather zero-field inputs from~\cite{CFT} and~\cite{DSS} in Section~\ref{sec:inputs}, verify that Gibbs states at constant $h$ are unique, and prove~\eqref{eq:mag}. In Section~\ref{sec:magmix} we build our lattice shell bound for~\eqref{eq:mix}, where a separating shell at scale $L = KR$ has $O((L/d)^2)$ patches weighted by $A_L/A_d$ and by $\sqrt{\chi_R/\chi_L}$ from GHS. Here $\chi_u/\chi_v \le C(u/v)^{2-\varepsilon}$, so if we let $d$ be $R K^{-\gamma}$ and take $K$ large then $(d/L)(\chi_R/\chi_d)\sqrt{\chi_L/\chi_R} \le C K^{-\varepsilon/2+\gamma(1-\varepsilon)}$ becomes arbitrarily small (Figure~\ref{fig:shells}). Reflection positivity with diagonal reflections then gives us the lower bound for $K_h$ in~\eqref{eq:pair} (Section~\ref{sec:lattice}), and in Section~\ref{sec:cont} we remove a spatial cutoff, construct $\Phi_t$, and finish Theorem~\ref{thm:field}.
+
+Weak limits on fixed test functions do not rule out a tiny slow tail that could pull $R m_{\mathrm{lat}}(t/s_R)$ below $\mathfrak{m}(t)$. In Section~\ref{sec:masstransfer} (Proposition~\ref{prop:masstransfer}) we turn continuum decay into a pin bound and carry it across two separating shells (Figure~\ref{fig:twoshell}), which proves $R m_{\mathrm{lat}}(t/s_R) \to \mathfrak{m}(t)$ and finishes Theorem~\ref{thm:mix}. The Lee--Yang Stieltjes transform with holomorphic extension gives us Theorem~\ref{thm:response} and Corollary~\ref{cor:amplitudes} in Section~\ref{sec:response}. Pointwise convergence and susceptibility sum rules for all connected $n$-point correlations are stated in Proposition~\ref{prop:pointlimits} (Section~\ref{sec:pointlimits}, proved in Appendix~\ref{app:pointlimits}), where we also deduce $\lim_{h\downarrow 0} \xi_2(h)/\xi_{\mathrm{exp}}(h) < 1$ (Corollary~\ref{cor:strictlength}). We pose four open questions in Section~\ref{sec:discussion}.
 
 \section{Critical inputs and the magnetic scale}\label{sec:inputs}
 
-We specify the zero-field facts used below. Theorem 1.1 of
-\cite{CFT} gives convergence of all Schwartz moments, two-point
-kernel $c_\Phi |x-y|^{-2\Delta}$ and strictly negative fourth
-cumulant on four nonnegative nonzero smooth compact tests. In
-particular, for $a>0$,
+At the outset we record zero-field inputs that we use throughout our proof. By \cite[Theorem 1.1]{CFT} all Schwartz moments of $X_R$ converge to those of $\Phi$, whose two-point kernel is $c_\Phi |x-y|^{-2\Delta}$ and whose fourth cumulant is strictly negative on any four smooth compact tests that are nonnegative and nonzero. For any $a>0$ we therefore have
 \begin{equation}\label{eq:rv}
  \frac{s_{aR}}{s_R}
  = \big(\mathbb E_0 X_R(g(\cdot/a))^2\big)^{1/2}
  \longrightarrow a^{y_h},\qquad
  \frac{b_{aR}}{b_R}\longrightarrow a^\Delta .
 \end{equation}
-Since $G\ge0$, the sum for $s_R^2$ is continuous and strictly
-increasing and convergence of the first ratio is locally uniform
-in $a$ by monotonicity. In particular $s_R=R^{y_h+o(1)}$, as seen
-by geometric iteration. Small $h>0$ uniquely determines a scale
-$R$ by $h s_R=1$.
+Since $G\ge 0$, the sum for $s_R^2$ is continuous and strictly increasing. Hence $s_{aR}/s_R \to a^{y_h}$ holds locally uniformly in $a$. Geometric iteration gives us $s_R=R^{y_h+o(1)}$, and any small $h>0$ uniquely fixes a scale $R$ by $h s_R=1$.
 
-From \cite[(1.3), (4.20), (7.12)--(7.13)]{CFT} and \cite[proof of Lemma 3.1]{CFT} (for the variance comparison),
+From \cite[(1.3), (4.20), (7.12)--(7.13)]{CFT} and \cite[proof of Lemma 3.1]{CFT} we get constants $\varepsilon,\zeta>0$ such that
 \begin{equation}\label{eq:scales}
  G(x)\asymp A_{1\vee |x|_\infty},\quad
  s_r\asymp r^3\sqrt{A_r},\quad
  c(L/r)^{1+\varepsilon}\le A_r/A_L\le C(L/r)^{3/2-\zeta}
- \quad (1\le r\le L)
+ \quad (1\le r\le L).
 \end{equation}
-for some $\varepsilon,\zeta>0$. Hence $b_r^{-2}\asymp A_r$ and
-$\chi_L/\chi_r\le C(L/r)^{2-\varepsilon}$. We use positive
-association, monotonicity of spin products in nonnegative couplings
-and fields, and decrease of spin covariances in nonnegative fields
-as in \cite[\S\S 2,9]{CFT}. In signed fields we use the upper bound
-of Ding, Song and Sun \cite[Corollary 1.3]{DSS} by the zero-field
-pair, including after pinning. For the two less elementary inputs
-to the mixing argument we use the conditional odds estimate
-\cite[Corollary 14.7]{CFT} and the clean local test
-\cite[(15.9)]{CFT}. The latter compares the influence of fixing a
-cube with covariance against its spin sum when a surrounding
-neighbourhood has zero field.
+If we shrink $\varepsilon$ when necessary, we may assume $\varepsilon < \tfrac12$, which gives $b_r^{-2}\asymp A_r$ and $\chi_L/\chi_r\le C(L/r)^{2-\varepsilon}$. Throughout our proof we use FKG positive association~\cite{FKG}, Griffiths monotonicity of spin products in nonnegative couplings and fields~\cite{Griffiths}, and GHS decrease of spin covariances in $h \ge 0$~\cite{GHS} (see also \cite[\S\S 2,9]{CFT}). In signed fields (including $\pm\infty$ pins) we rely on Ding, Song and Sun~\cite[Theorem 1.1 and Corollary 1.3]{DSS}: boundary influence on $\sigma_0$ is largest at zero interior field, and for any field profile $g \in [-\infty,\infty]^{\mathbb{Z}^3}$ a free exhaustion from finite graphs gives us
+\[
+ \operatorname{Cov}_g(\sigma_u,\sigma_v) \le G(u-v).
+\]
 
-Here is also a direct justification of infinite-volume uniqueness at
-any real constant field. The change of the central mean between
-two extreme boundary conditions in a cube of radius $r$ is at most
-the same change at zero field by \cite[Theorem 1.1]{DSS}. This is
-twice the central plus mean at zero field, at most $C\sqrt{A_r}$
-by \cite[Theorem 14.4]{CFT}. The estimate tends to zero. A monotone
-coupling and the union bound on any fixed finite set give uniqueness
-and local convergence for arbitrary boundary conditions. The same
-proof applies to inhomogeneous fields. We can therefore take free
-exhaustions, use symmetries of the couplings and fields, and pass
-finite-volume inequalities to the limit.
+In Section~\ref{sec:magmix} we rely on two quantitative bounds from~\cite{CFT}. Suppose $B$ and $D$ are disjoint sets of spins under arbitrary external fields of finite support and either sign, with arbitrary pins outside $B\cup D$. By \cite[Corollary 14.7 and (14.19)]{CFT} the joint mass $p(b,e)$ of spins on $B$ and $D$ and its marginals $p_B(b), p_D(e)$ satisfy
+\[
+ \left|\log\frac{p(b,e)}{p_B(b)\,p_D(e)}\right| \le
+ \begin{cases}
+ C\sqrt{A_L/A_u} & \text{if } B \subset Q_u(x),\ \operatorname{dist}_\infty(x,D) \ge L,\\
+ C A_L/\sqrt{A_u A_v} & \text{if } B \subset Q_u(x),\ D \subset Q_v(y),\ |x-y|_\infty = L,
+ \end{cases}
+\]
+provided $L > C_0 u$ in the first case and $L > C_0\max(u,v)$ in the second. When $B$ has diameter $\le C_1 L$ and its distance to $D$ is $\ge c_1 L$, this log ratio is bounded by a constant that depends only on $c_1$ and $C_1$. We call that case the bounded-ratio clause.
 
-For $h=t/s_R$ and $t>0$ we have, uniformly for $t$ in compact
-subintervals of $(0,\infty)$,
+For the second bound we fix a large integer $H$ as in \cite[Theorem 15.2 and (15.9)]{CFT}, and we let $B$ be $Q_d(z)$, $HB$ be $Q_{Hd}(z)$, and $Z_B$ be $(|B|\sqrt{A_d})^{-1}\sum_{x\in B}\sigma_x$. Whenever $F$ is an increasing local function of the spins outside $HB$ and $g$ is a signed field of finite support that vanishes on $HB$, for every $\vartheta > 0$ there is a finite constant $M_\vartheta$, which depends only on $\vartheta$ and $H$, such that
+\[
+ D_g(F,B) \le \vartheta\, D_g(F,HB) + M_\vartheta\, C_g(F,Z_B),
+\]
+where $D_g(F,B) = \mathbb{E}_g[F \mid B+] - \mathbb{E}_g[F \mid B-]$ is the range of $\mathbb E_g[F\mid \sigma_B]$.
+
+From these bounds we deduce that the infinite-volume Gibbs state at any constant real field $h$ is unique. By \cite[Theorem 1.1]{DSS} the difference in $\mathbb E[\sigma_0]$ between $+$ and $-$ boundaries on $Q_r$ cannot exceed its value at $h=0$, where it equals $2\mathbb E_0[\sigma_0 \mid \partial Q_r +]$ and is $\le C\sqrt{A_r}$ by \cite[Theorem 14.4]{CFT}. Since $A_r \to 0$ as $r \to \infty$, we combine a monotone coupling with a union bound on any fixed finite set to see that the limit does not depend on boundary conditions and that all local laws converge. The same proof works for inhomogeneous fields as well. Thus we pass to $\mathbb Z^3$ along free exhaustions, use symmetries of the couplings and fields, and carry finite-volume bounds to $\mathbb Z^3$.
+
+For $h=t/s_R$ and $t>0$ we claim that, uniformly for $t$ in compact subintervals of $(0,\infty)$,
 \begin{equation}\label{eq:mag}
               c_t/b_R \le m(h)\le C_t/b_R .
 \end{equation}
-For the upper bound impose a plus boundary on $Q_{\lceil R\rceil}$
-and integrate the derivative in the interior field from zero.
-The result is at most $C\sqrt{A_R}+C h\chi_R$, by the same plus
-estimate and the covariance bound. This upper estimate is uniform
-also for $0\le t\le t_0$ with constant depending on $t_0$.
-For the lower bound turn on the field only on $Q_R$ and write
-$S=\sum_{Q_R}\sigma_x$. By positivity of even spin products,
-$\mathbb E_0[\sigma_0 e^{hS}]\ge h\chi_R$. Twice integrating the
-variance bound $\operatorname{Var}_{u\mathbf 1_{Q_R}} S\le C s_R^2$
-gives $\mathbb E_0 e^{hS}\le e^{C t^2}$, as needed.
+For the upper bound we put $+$ spins on $\partial Q_{\lceil R\rceil}$ and integrate $\partial_u \mathbb E_u[\sigma_0]$ from $u=0$ to $u=h$. At $u=0$ we invoke \cite[Theorem 14.4]{CFT}. Along the path we use $\operatorname{Cov}_g \le G$, hence we find $m(h) \le C\sqrt{A_R}+C h\chi_R$, which is uniform on $0\le t\le t_0$ with a constant that does not depend on $R$. For the lower bound we turn $h$ on over $Q_R$ alone and let $S$ be $\sum_{Q_R}\sigma_x$, where positivity of even spin products gives us $\mathbb E_0[\sigma_0 e^{hS}]\ge h\chi_R$. Since $\operatorname{Var}_{u\mathbf 1_{Q_R}} S\le C s_R^2$, we integrate twice in $u$ and find $\mathbb E_0 e^{hS}\le e^{C t^2}$, which gives us~\eqref{eq:mag}.
 
 \section{Uniform mixing on the magnetic scale}\label{sec:magmix}
 
-We prove \eqref{eq:mix}. The main step is a contraction for the
-effect of fixing \emph{all} spins in a cube. We adapt the shell
-argument of \cite[\S 15.2]{CFT}. Here the susceptibility in a
-homogeneous field controls the variance in the shell. By testing with
-normalized indicators of constant configurations we can repeat the
-contraction at translated centres without increasing its length scale.
+Here we prove \eqref{eq:mix}. Across a separating shell around $V$ we shrink the range $D_h(F,V)$ and adapt \cite[\S 15.2]{CFT} to the homogeneous field $h = t/s_R$, where GHS gives us a variance bound on the shell. Since we test with normalized indicators of constant spins, we iterate this step at translated centres at a fixed scale $L$.
 
-Put $h=t/s_R$. We may assume $t>0$ by spin reversal. All constants
-in this section may be chosen uniformly for $t$ in a compact
-subinterval of $(0,\infty)$. Write $\mathbb P_h,\mathbb E_h,C_h$
-for probability, expectation and covariance. Distances in the proof
-are in the maximum norm. For a local increasing function $F$ supported
-off a finite set $B$, let
+By spin reversal we may assume $t>0$, and we choose every constant in this section uniformly for $t$ in any compact subinterval of $(0,\infty)$. Throughout this section we write $\mathbb P_h,\mathbb E_h,C_h$ for probability, expectation and covariance, and we measure distances in $|\cdot|_\infty$. For any local increasing $F$ supported off a finite set $B$, we let $D_h(F,B)$ be
 \[
  D_h(F,B)=\mathbb E_h[F\mid B+]-\mathbb E_h[F\mid B-],
 \]
-where $B\pm$ fixes every spin in $B$ to the indicated sign.
-By ferromagnetic monotonicity this is the range of the conditional
-mean given the spins in $B$. It increases under enlargement of $B$
-and is unchanged by fields on $B$. If $U$ is disjoint from $B$ and
-from the support of $F$, then
+where $B\pm$ pins every spin in $B$ to $\pm 1$. By FKG monotonicity $D_h(F,B)$ is the range of $\mathbb E_h[F\mid\sigma_B]$. If we enlarge $B$, then $D_h(F,B)$ does not decrease. If we alter $h$ on $B$, then it is unchanged. Whenever $U$ is disjoint from $B$ and from the support of $F$ we have
 \begin{equation}\label{eq:magpins}
  \mathbb E_h D_h(F,B\mid \sigma_U)\le D_h(F,B).
 \end{equation}
-Indeed the mean given $B+$ and $\sigma_U$ is increasing in $\sigma_U$,
-whose law given $B+$ dominates its unconditional law. The reverse
-comparison holds for $B-$.
+Here $\mathbb E_h[F\mid B+,\sigma_U]$ is increasing in $\sigma_U$, whose law given $B+$ dominates its unconditional law, but the reverse inequality holds for $B-$.
 
-We use \cite[Corollary 14.7 and (15.9)]{CFT} also when a constant
-field extends to infinity. To see the passage, first restrict the
-field to growing cubes in the critical state (keeping the field zero
-on the enlarged cube $HB$ when applying \cite[(15.9)]{CFT}). Every limit is Gibbs
-for the constant field and hence equals its unique infinite-volume
-state. Finite modifications, including pins, are local reweightings
-with positive normalizers. Consequently the local inequalities pass
-to the limit, retaining their support-independent constants.
+For constant $h$ on all of $\mathbb Z^3$ we also need \cite[Corollary 14.7 and (15.9)]{CFT}. Along growing cubes at $\beta_c$ we restrict $h$ to finite boxes and keep the field zero on $HB$ whenever we apply \cite[(15.9)]{CFT}. Since any subsequential limit is Gibbs for constant $h$, it is the unique state $\mathbb P_h$. Since finite modifications, including pins, are local reweightings with positive normalizers, every local bound passes to $\mathbb P_h$ with its constants independent of the support.
 
 \subsection{Two variance bounds}
 
-The GHS inequality and \eqref{eq:mag} give
+From the GHS inequality~\cite{GHS} and \eqref{eq:mag} we obtain
 \begin{equation}\label{eq:magsus}
  \sum_y C_h(\sigma_x,\sigma_y)
  \le \mathbb E_h[\sigma_x]/h \le C\chi_R .
 \end{equation}
-Indeed, in a finite free box concavity bounds the derivative of the
-magnetization by its secant slope from zero. Pass first to any finite
-partial sum of the nonnegative covariances and then to the full sum.
-Here $s_R/b_R\asymp\chi_R$. A second estimate, valid even in signed
-fields and after further pins, is
+In a finite free box, concavity of $m$ implies that $m'(h)$ is bounded above by the secant slope $m(h)/h$. Hence we pass to any finite partial sum of the nonnegative terms $C_h(\sigma_x,\sigma_y)$ before we sum over all $y\in\mathbb Z^3$, where $s_R/b_R\asymp\chi_R$. A second bound, which remains valid in signed fields and after further pins, is
 \begin{equation}\label{eq:maglocalvar}
  \operatorname{Var}\Big(\sum_{x\in Q_d(z)}\sigma_x\Big)
  \le C d^3\chi_d \asymp s_d^2 .
 \end{equation}
-This follows from \cite[Corollary 1.3]{DSS} by comparison with
-zero field and free exhaustion. We use \eqref{eq:magsus} only before
-conditioning on pins.
+From \cite[Corollary 1.3]{DSS} we obtain \eqref{eq:maglocalvar} by comparison with $h=0$ along a free exhaustion. In our proof we apply \eqref{eq:magsus} before we condition on pins, never after.
 
-Fix a sufficiently large integer $H$ as in \cite[(15.9)]{CFT}.
-For $B=Q_d(z)$ set $HB=Q_{Hd}(z)$ and
-$Z_B=(|B|\sqrt{A_d})^{-1}\sum_{x\in B}\sigma_x$.
+From \cite[Theorem 15.2 and (15.9)]{CFT} we fix a large integer $H$. For a cube $B=Q_d(z)$ we let $HB$ be $Q_{Hd}(z)$ and let $Z_B$ be $(|B|\sqrt{A_d})^{-1}\sum_{x\in B}\sigma_x$. In Lemma~\ref{lem:maglocal} we extend \cite[(15.9)]{CFT} to constant $h>0$, so that we trade $D_h(F,B)$ for the linear covariance $C_h(F,Z_B)$ up to a small fraction $\vartheta$ of $D_h(F,HB)$.
 
 \begin{lemma}\label{lem:maglocal}
-For each $\delta>0$ there exist $M<\infty$ and $\kappa>0$ such that,
-for $1\le d\le \kappa R$ and $F$ increasing off $HB$ with support
+For each $\vartheta>0$ there exist $M_\vartheta<\infty$ and $\kappa>0$ such that,
+for every integer $1\le d\le \kappa R$ and every $F$ increasing off $HB$ with support
 disjoint from $HB$,
 \[
- D_h(F,B)\le \delta D_h(F,HB)+M C_h(F,Z_B).
+ D_h(F,B)\le \vartheta D_h(F,HB)+M_\vartheta C_h(F,Z_B).
 \]
 \end{lemma}
 
 \begin{proof}
-First set the field on $HB$ to zero, retaining $h$ elsewhere.
-In that law the assertion with coefficient $\delta/2$ and some
-$M$ is \cite[(15.9)]{CFT}. Interpolate the field on $HB$ from zero
-to $h$, writing $S=\sum_{x\in HB}\sigma_x$. Throughout, the function
-$f=\mathbb E_h[F\mid\sigma_{HB}]$ is unchanged, even when the spins
-of $B$ are pinned. Its range is $D_h(F,HB)$. The derivative with
-respect to the common field on $HB$ of either pinned mean is the
-corresponding covariance of $f$ with $S$, bounded in modulus by
-$C D_h(F,HB)s_{Hd}$ by \eqref{eq:maglocalvar}. In the unpinned
-law the derivative of the covariance with $Z_B$ is
+Suppose we set the field to zero on $HB$ and keep $h$ outside $HB$. In that state \cite[(15.9)]{CFT} holds with coefficient $\vartheta/2$ and a finite constant $M_\vartheta$ that depends only on $\vartheta$ and $H$. Since \cite[(15.9)]{CFT} permits any finite-support field of either sign outside $HB$, we pass to constant exterior field $h$ by the field-support exhaustion above.
+
+On $HB$ we interpolate the field linearly from $0$ to $h$, and we let $S$ be $\sum_{x\in HB}\sigma_x$. Along this path the conditional mean $f=\mathbb E_h[F\mid\sigma_{HB}]$ is unchanged even if we pin $B$, with range $D_h(F,HB)$. If we differentiate either pinned mean in the common field on $HB$, then we obtain $\operatorname{Cov}(f,S)$, whose modulus is $\le C D_h(F,HB)s_{Hd}$ by \eqref{eq:maglocalvar}. In the unpinned state the derivative of $C(F,Z_B)$ is
 \[
- \mathbb E[(f-\mathbb E f)(Z_B-\mathbb E Z_B)(S-\mathbb E S)].
+ \mathbb E[(f-\mathbb E f)(Z_B-\mathbb E Z_B)(S-\mathbb E S)],
 \]
-Its absolute value has the same bound by Cauchy--Schwarz and
-\eqref{eq:maglocalvar}. Thus the change costs at most
-$C(2+M)h s_{Hd}D_h(F,HB)$. By \cite[(7.12)]{CFT} and
-$s_d\asymp d^3\sqrt{A_d}$, $h s_{Hd}$ tends to zero uniformly
-as $d/R$ tends to zero. Choose $\kappa$ accordingly.
+which obeys the same bound by Cauchy--Schwarz and \eqref{eq:maglocalvar}. Integrating along this path changes both sides by $\le C(2+M_\vartheta)h s_{Hd}D_h(F,HB)$. By \cite[(7.12)]{CFT} with $s_d\asymp d^3\sqrt{A_d}$ we see that $h s_{Hd}\to 0$ uniformly as $d/R\to 0$. If we pick $\kappa>0$ small enough, then this error is $\le \frac12\vartheta D_h(F,HB)$.
 \end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_shell_contraction.pdf}
+\caption{Shell geometry in Section~\ref{sec:magmix} (Lemma~\ref{lem:magstep}). Inside $P = Q_{5L}\setminus Q_{2L}$ we tile a random separating shell $\partial Q_v$ ($v \in [3L,4L]$) by patches $B_T = Q_d(z_T)$ whose enlargements $HB_T = Q_{Hd}(z_T)$ lie inside $P$. Since $\chi_u/\chi_v \le C(u/v)^{2-\varepsilon}$ satisfies $(u/v)^{2-\varepsilon} \ll (u/v)^2$, our GHS bound on $P$ shrinks $D_h(F,V)$ at scale $L\asymp R$.}
+\label{fig:shells}
+\end{figure}
 
 \subsection{A shell of patches}
 
-Let $L$ be an integer, $F$ increasing and supported off $Q_{8L}$,
-and $V\subset Q_a$ with $1\le a\le L$. For an integer $v$ uniform
-in $[3L,4L]$, partition $\partial Q_v$ into disjoint patches by a
-regular grid on its six faces, assigning seams only once. Take at
-most $d$ sites per side, $1\le d\le L/16$, and enclose each patch
-$T$ in $B_T=Q_d(z_T)$ centred at one of its sites. There are at
-most $C(L/d)^2$ patches, with at most $C(u/d)^2$ centres within
-distance $u\ge d$ of any site on each fixed shell. We claim
+For a positive integer $L$, an increasing function $F$ supported off $Q_{8L}$, and a set $V\subset Q_a$ with $1\le a\le L$, we choose an integer $v$ uniformly in $[3L,4L]$. On all six faces of $\partial Q_v$ we use a regular grid that assigns seams once with $\le d$ sites per side ($1\le d\le L/16$), which splits $\partial Q_v$ into disjoint patches $T$. For every patch $T$ we let $B_T$ be a cube $Q_d(z_T)$ centred at one of its sites that encloses $T$. There are $\le C(L/d)^2$ patches in total. On any fixed shell $\partial Q_v$ there are $\le C(u/d)^2$ centres within distance $u\ge d$ of any site. For this shell we claim that
 \begin{equation}\label{eq:magshell}
  D_h(F,V)\le
  C\sqrt{A_L/A_a}\sqrt{A_L/A_d}\,
- \mathbb E_v\sum_T D_h(F,B_T).
+ \mathbb E_v\sum_T D_h(F,B_T),
 \end{equation}
-The same assertion holds with $T$ itself in place of $B_T$.
+and that \eqref{eq:magshell} still holds if we keep $T$ in place of $B_T$.
 
-For each sign let $W=\mathbf 1_{V\pm}/\mathbb P_h(V\pm)$.
-At fixed $v$, reveal the patches successively. Since the shell
-separates the supports, $C_h(F,W)$ is the sum of the expected
-products of the two conditional-mean martingale increments.
-With earlier spins fixed, the increment for $F$ is bounded by its
-conditional oscillation on the actual new patch. Its expectation
-in absolute value is bounded by $D_h(F,T)$ by \eqref{eq:magpins},
-and only then do we enlarge $T$.
+For either sign we let $W$ be $\mathbf 1_{V\pm}/\mathbb P_h(V\pm)$ and reveal the patches $T$ one by one at fixed $v$. Since $\partial Q_v$ separates $V$ from the support of $F$, the covariance $C_h(F,W)$ is the sum of expected products of the two martingale increments. Given the spins revealed so far, the increment of $F$ on $T$ is bounded by its conditional range on $T$, whose expected absolute value is $\le D_h(F,T)$ by \eqref{eq:magpins}. We enlarge $T$ to $B_T$ after that step.
 
-For $W$ the mean given any subset of the shell is bounded by a
-constant, by \cite[Corollary 14.7]{CFT} at bounded ratios. Revealing
-$T$ multiplies that mean by a factor whose absolute logarithm is
-at most $C A_L/\sqrt{A_a A_d}$ by the two-set estimate of the same
-corollary with the earlier pins. Indeed when both radii are sufficiently
-small compared with $L$ this is the second bound in \cite[(14.19)]{CFT}. If one
-radius is comparable to $L$, use its first bound for the smaller
-set against the distant exterior, or its bounded-ratio clause if
-both are comparable. The log bound is uniformly bounded, so the
-same estimate up to a constant applies to the absolute increment.
-Summing and subtracting the two signs proves \eqref{eq:magshell}.
+For $W$ the conditional mean given any subset of $\partial Q_v$ is $\le C$ by the bounded-ratio clause of \cite[Corollary 14.7]{CFT}. When we reveal $T$, that mean is multiplied by a factor whose $|\log|$ is $\le C A_L/\sqrt{A_a A_d}$ by the two-set bound of \cite[Corollary 14.7]{CFT} with the earlier pins, where we replace $|z_T|_\infty$ by $L$ via \cite[(7.12)]{CFT}. If both $a$ and $d$ are small relative to $L$, then this is the second bound in \cite[(14.19)]{CFT}. If one of them is comparable to $L$, then we apply the first bound to the smaller set against the exterior. If both are comparable to $L$, then we use the bounded-ratio clause. Since this log bound is uniformly bounded, the same bound holds for the absolute increment of $W$ up to a constant. If we sum over $T$ and subtract both signs, then we obtain \eqref{eq:magshell}.
+
+Across $\partial Q_v$ we decouple $d$ from $L$ around $R$ and let $d$ be $R K^{-\gamma}$ with $d \ll R \ll L = KR$. Since $d \le \kappa R$, we iterate Lemma~\ref{lem:maglocal} on every $B_T$. Across the $O((L/d)^2)$ patches, the weights $A_L/A_d$ with $\sqrt{\chi_R/\chi_L}$ produce $(d/L)(\chi_R/\chi_d)\sqrt{\chi_L/\chi_R} \le C K^{-\varepsilon/2+\gamma(1-\varepsilon)}$. Since $\chi_u/\chi_v$ has the strict gain $\varepsilon>0$ in its exponent, that factor tends to $0$ as $K\to\infty$.
 
 \begin{lemma}\label{lem:magstep}
 For every $\eta>0$ one can choose $L\asymp R$, $L\ge R$, such that
@@ -384,364 +292,162 @@ for every $F$ as above and $V\subset Q_a$, $1\le a\le L$,
 \end{lemma}
 
 \begin{proof}
-Put $D=D_h(F,Q_{8L})$, $P=Q_{5L}\setminus Q_{2L}$ and
-$Z_P=(|P|\sqrt{A_L})^{-1}\sum_{x\in P}\sigma_x$.
-Condition $F$ on $Q_{8L}$ and use \eqref{eq:magsus} to obtain
+Here we let $D$ be $D_h(F,Q_{8L})$, let $P$ be $Q_{5L}\setminus Q_{2L}$, and let $Z_P$ be $(|P|\sqrt{A_L})^{-1}\sum_{x\in P}\sigma_x$. If we condition $F$ on $Q_{8L}$ and invoke \eqref{eq:magsus}, then we obtain
 \begin{equation}\label{eq:magband}
  0\le C_h(F,Z_P)\le D\sqrt{\operatorname{Var}_h Z_P}
  \le C D\sqrt{\chi_R/\chi_L}.
 \end{equation}
-Choose a large integer $J>4$ and apply Lemma~\ref{lem:maglocal}
-with $\delta=H^{-J}$. Reduce $\kappa$ to be below $1/(16H)$.
-Take $d\le\kappa R$, set $d_i=H^i d$, and stop at the first $j$
-with $d_j>\kappa R$. All $B_{T,i}=Q_{d_i}(z_T)$ through $j$ lie in
-$P$. Iteration gives
+From \cite[(7.13)]{CFT} we take $\varepsilon>0$ such that $\chi_u/\chi_v\le C(u/v)^{2-\varepsilon}$ for all $u\ge v\ge 1$. In order, we choose $\gamma>0$ with $\varepsilon/2>\gamma(1-\varepsilon)$ and an integer $J\ge 2$ with $\gamma J>2(1+\gamma)$, set $\vartheta=H^{-J}$, take $(M_\vartheta,\kappa)$ from Lemma~\ref{lem:maglocal}, reduce $\kappa$ below $1/(16H)$, and finally choose $K$ large and then $R$ large depending on $K$.
+
+For any integer $d\le\kappa R$ we put $d_i=H^i d$ and stop at the first $j$ where $d_j>\kappa R$. Every cube $B_{T,i}=Q_{d_i}(z_T)$ with $i\le j$ then lies inside $P$. When we iterate Lemma~\ref{lem:maglocal} $j$ times on $B_T$ we get
 \[
- D_h(F,B_T)\le M\sum_{i<j}H^{-Ji} C_h(F,Z_{B_{T,i}})
+ D_h(F,B_T)\le M_\vartheta\sum_{i<j}H^{-Ji} C_h(F,Z_{B_{T,i}})
                  +H^{-Jj}D .
 \]
-A site lies within $d_i$ of the shell for a fraction at most
-$C d_i/L$ of the radii. The bound on the number of nearby centres
-and nonnegativity of each $C_h(F,\sigma_x)$ therefore give
+Any site lies within distance $d_i$ of $\partial Q_v$ for a fraction $\le C d_i/L$ of radii $v\in[3L,4L]$. Since $C_h(F,\sigma_x)\ge 0$, our count of patch centres gives us
 \[
  \mathbb E_v\sum_T C_h(F,Z_{B_{T,i}})
  \le C(L/d)^2\sqrt{A_L/A_{d_i}}\,C_h(F,Z_P).
 \]
-The square root here grows by at most a factor $CH^i$ from its
-value at $i=0$, by \cite[(7.12)]{CFT}.
-Substitute in \eqref{eq:magshell} and use \eqref{eq:magband}.
-Apart from the factor $\sqrt{A_L/A_a}\,D$, the resulting bound is
+By \cite[(7.12)]{CFT} the ratio $\sqrt{A_L/A_{d_i}}$ grows by $\le CH^i$ over its value at $i=0$. When we substitute this bound into \eqref{eq:magshell} and apply \eqref{eq:magband}, we find that the factor multiplying $\sqrt{A_L/A_a}\,D$ is
 \begin{equation}\label{eq:magcost}
  C_J (L/d)^2
  \left(\frac{A_L}{A_d}\sqrt{\frac{\chi_R}{\chi_L}}
-                      +(d/R)^J\right).
+                      +(d/R)^J\right),
 \end{equation}
-The constants may depend on $\kappa$ but are independent of $L,R$.
+where $C_J$ may depend on $\kappa$ and $J$ but does not depend on $L$ or $R$.
 
-Write $\varepsilon>0$ for the gain in
-$\chi_u/\chi_v\le C(u/v)^{2-\varepsilon}$ for $u\ge v\ge 1$
-from \cite[(7.13)]{CFT}. Choose $\gamma>0$ with
-$\varepsilon/2>\gamma(1-\varepsilon)$, and take $J$ large
-enough that $\gamma J>2(1+\gamma)$. For large fixed $K$ choose
-$L=\lceil KR\rceil$ and $d=\lfloor R K^{-\gamma}\rfloor$.
-For sufficiently large $R$ this is at least one and comparable to
-$R K^{-\gamma}$. The first term in \eqref{eq:magcost}, apart from
-its constant, is
+For large fixed $K$ we set $L=\lceil KR\rceil$ and $d=\lfloor R K^{-\gamma}\rfloor$. For large $R$ we then have $d\ge 1$ and $d\asymp R K^{-\gamma}$. Up to a constant the first term in \eqref{eq:magcost} is
 \[
  \frac dL \frac{\chi_R}{\chi_d}\sqrt{\frac{\chi_L}{\chi_R}}
- \le C K^{-\varepsilon/2+\gamma(1-\varepsilon)} .
+ \le C K^{-\varepsilon/2+\gamma(1-\varepsilon)} ,
 \]
-The second costs $C_J K^{2(1+\gamma)-\gamma J}$.
-Thus we can ensure $d\le\kappa R$ and the desired contraction.
+and the second term is $\le C_J K^{2(1+\gamma)-\gamma J}$. Thus we take $K$ large enough that $d\le\kappa R$ and \eqref{eq:magcost} is $\le \eta$.
 
-For $R$ in the remaining bounded interval take singleton patches.
-Then $D_h(F,\{x\})=2 C_h(F,\sigma_x)/(1-\mathbb E_h[\sigma_x]^2)$,
-with denominator bounded away from zero by the single-site
-conditional law. Use \eqref{eq:magshell} with $d=1$ and the actual
-patches. Averaging the radii and applying \eqref{eq:magband} gives
-the coefficient $C L^2 A_L\sqrt{\chi_R/\chi_L}$ after extracting
-$\sqrt{A_L/A_a}\,D$. It tends to zero as $L$ grows by the same
-strict susceptibility power. A single sufficiently large $L$
-works on this interval.
+On the remaining bounded interval of $R$ we use singleton patches. Here $D_h(F,\{x\})=2 C_h(F,\sigma_x)/(1-\mathbb E_h[\sigma_x]^2)$, whose denominator is bounded away from $0$ by single-site conditional bounds. With $d=1$ and the actual patches we apply \eqref{eq:magshell}, average over $v$, invoke \eqref{eq:magband}, and factor out $\sqrt{A_L/A_a}\,D$, which leaves $C L^2 A_L\sqrt{\chi_R/\chi_L}$. That factor tends to $0$ as $L\to\infty$ by the same power $\varepsilon>0$, hence a single large $L$ works for all bounded $R$.
 \end{proof}
 
 \subsection{Translation of the contraction and the two endpoints}
 
-For increasing $F$ supported off $Q_{32L}(x)$ the same martingale estimate,
-now on $\partial Q_{24L}(x)$ with patches of side at most $L$,
-gives
+For any increasing $F$ supported off $Q_{32L}(x)$ we apply the same martingale bound on $\partial Q_{24L}(x)$ with patches of side $\le L$, and we deduce
 \begin{equation}\label{eq:magtranslate}
  D_h(F,Q_{8L}(x)) \le C_* \max_{|z-x|_\infty=24L} D_h(F,Q_L(z)).
 \end{equation}
-Indeed, there are a bounded number of patches. The normalized indicators
-of either constant assignment on $Q_{8L}(x)$ have bounded conditional
-means throughout the reveal by the bounded-ratio clause of
-\cite[Corollary 14.7]{CFT}. Thus $C_*$ is independent of the
-contraction parameter. Choose $\eta$ so that $\eta C_*\le 1/2$.
-By Lemma~\ref{lem:magstep} and \eqref{eq:magtranslate}, for
-$V\subset Q_a(x)$, $1\le a\le L$,
+There are $O(1)$ patches, and by \cite[Corollary 14.7]{CFT} normalized indicators of constant spins on $Q_{8L}(x)$ have conditional means $\le C$ throughout the reveal, hence $C_*$ does not depend on $\eta$. Now we pick $\eta>0$ such that $\eta C_*\le 1/2$. By Lemma~\ref{lem:magstep} and \eqref{eq:magtranslate}, whenever $V\subset Q_a(x)$ with $1\le a\le L$, we deduce
 \[
  D_h(F,V)\le \tfrac12\sqrt{A_L/A_a}
                    \max_{|z-x|_\infty=24L} D_h(F,Q_L(z)).
 \]
-Every subsequent step has $a=L$.
+At every later step we have $a=L$.
 
-Take a finite set $U$ at distance $r$ from $x$, with $r\ge 96L$.
-Use either of the increasing functions
+For a finite set $U$ at distance $r\ge \max(96,2(C_0+2))L$ from $x$, where $C_0$ is from \cite[(14.19)]{CFT}, we test with either of the two increasing functions
 \[
  F=\frac{\mathbf 1_{U+}}{\mathbb P_h(U+)}
  \qquad\text{or}\qquad
  F=-\frac{\mathbf 1_{U-}}{\mathbb P_h(U-)} .
 \]
-After $k=\lfloor r/(48L)\rfloor$ steps all possible centres are
-at distance at least $r/2$ from $U$. For each such centre $z$,
-$D_h(F,Q_L(z))\le C$ by \cite[Corollary 14.7]{CFT},
-uniformly in the size of $U$. If $U$ lies in a cube of radius
-$1\le b\le L$, the same bound improves to $C\sqrt{A_L/A_b}$
-by taking $U$ as the small set in \cite[(14.19)]{CFT}, as in the proof of
-\eqref{eq:magshell}. Thus for either sign on each set,
+After $k=\lfloor r/(48L)\rfloor$ steps every centre $z$ lies at distance $\ge r/2\ge C_0 L$ from $U$. By \cite[Corollary 14.7]{CFT} we have $D_h(F,Q_L(z))\le C$ uniformly in $|U|$. If $U\subset Q_b(y)$ with $1\le b\le L$, that bound improves to $C\sqrt{A_L/A_b}$ when we take $U$ as the small set in \cite[(14.19)]{CFT} (or use the bounded-ratio clause if $b\asymp L$), just as for \eqref{eq:magshell}. For either sign on both sets we get
 \[
  \left|\frac{\mathbb P_h(V\pm,U\pm)}
  {\mathbb P_h(V\pm)\mathbb P_h(U\pm)}-1\right|
- \le C\sqrt{A_L/A_a}\, q_{U,L} \exp(-c r/L).
+ \le C\sqrt{A_L/A_a}\, q_{U,L} \exp(-c r/L),
 \]
-Here $q_{U,L}=\sqrt{A_L/A_b}$ for $U\subset Q_b(y)$ with
-$1\le b\le L$, and $q_{U,L}=1$ in general.
-The unconditional mean lies between the two extreme conditional
-means. The signs may be chosen independently. Increasing the minimum
-separation by an absolute factor gives the same bound for the absolute
-logarithm.
+where $q_{U,L}=\sqrt{A_L/A_b}$ when $U\subset Q_b(y)$ with $1\le b\le L$, and $q_{U,L}=1$ otherwise. The unconditional mean lies between its two extreme pinned means, and we may choose the two signs independently. If we enlarge $r/L$ by an absolute factor, we obtain the same bound for $|\log(\mathbb P_h(V\pm,U\pm)/[\mathbb P_h(V\pm)\mathbb P_h(U\pm)])|$.
 
-For completeness, write $p(i,j)$ for the joint mass of arbitrary
-assignments on $V,U$. For $j\ge j'$ in spin order,
-$\log p(i,j)-\log p(i,j')$ is increasing in $i$, by the FKG lattice
-condition (increasing single-spin conditional odds applied along a
-monotone sequence of flips, as in \cite[\S 14.4.1]{CFT}). Its range is at most
+For arbitrary events we pass beyond constant pins, and we let $p(i,j)$ be the joint mass of assignments $i,j$ on $V,U$. Whenever $j\ge j'$ in spin order, $\log p(i,j)-\log p(i,j')$ is increasing in $i$ by the FKG lattice condition, since the conditional odds of a single spin increase along monotone flips (see \cite[\S 14.4.1]{CFT}). By the same check in $j$ its range is $\le B_*$, where
 \[
- B_*=\log\frac{p(+,+)p(-,-)}{p(+,-)p(-,+)}
+ B_*=\log\frac{p(+,+)p(-,-)}{p(+,-)p(-,+)}.
 \]
-by applying the same argument in the other variable. For incomparable
-$j,j'$ compare both to the all-plus assignment. Thus every absolute
-log cross ratio is bounded by $2B_*$. Exponentiate the two bounds
-on $p(i,j)p(i',j')/[p(i,j')p(i',j)]$ and sum over $i',j'$ after
-clearing the denominator. This proves the same log bounds relative to
-the product of the marginal masses. They extend to events by summation,
-and to an infinite exterior by passage from cylinder events.
+For incomparable $j,j'$ we compare both to $+$, hence every $|\log|$ cross ratio is $\le 2B_*$. Here we exponentiate our bounds on $p(i,j)p(i',j')/[p(i,j')p(i',j)]$, clear denominators, and sum over $i',j'$, which gives us the same log bounds relative to $p_V(i)p_U(j)$. When we sum over assignments we deduce the bound for all finite events, and from cylinders we extend it to an infinite exterior.
 
-Since $L\asymp R$, this proves \eqref{eq:mix}. In particular, for two
-single sites at distance $r\ge C R$ the bound for their covariance
-is $C A_R\exp(-cr/R)$, with one factor $\sqrt{A_R}$ from each end.
-For one site against the entire distant exterior the bound for the
-density error is $C\sqrt{A_R}\exp(-cr/R)$. The latter bound is
-unchanged under averaging over any law on the intervening boundary
-spins, since it holds for every assignment there. By the Gibbs
-property it therefore controls changes to fields or boundary
-conditions beyond that boundary as well.
+Since $L\asymp R$, we have proved \eqref{eq:mix}. For two single sites at distance $r\ge C R$ we obtain $K_h(x)\le C A_R\exp(-cr/R)$ (with one factor $\sqrt{A_R}$ from either site), but for one site against a distant exterior we obtain a density error $\le C\sqrt{A_R}\exp(-cr/R)$. That bound holds for every spin assignment on the intervening boundary. It is therefore unchanged when we average over any law on that boundary, and by the Gibbs property we control fields or boundary changes beyond that boundary as well.
+
 \section{Two-sided bounds on the lattice}\label{sec:lattice}
 
-The upper bound in \eqref{eq:pair} follows from \eqref{eq:mix} for
-$r=|x|_\infty\ge CR$, and from $K_h(x)\le G(x)$ and
-\eqref{eq:scales} for smaller $r$. We give the details of a lower
-bound because an exponential upper estimate alone would allow all
-correlations to disappear on the proposed length scale.
+The upper bound for $K_h(x)$ in \eqref{eq:pair} comes from \eqref{eq:mix} when $r=|x|_\infty\ge CR$, and from $K_h(x)\le G(x)$ and \eqref{eq:scales} when $r<CR$. Yet an upper bound alone would leave open faster decay than scale $R$, so we also need a matching lower bound.
 
-By spin reversal suppose $t>0$. Griffiths' inequality and
-\eqref{eq:mag} give
+By spin reversal we may suppose $t>0$. From Griffiths~\cite{Griffiths} and \eqref{eq:mag} we have
 \[
  K_h(x)\ge G(x)-m(h)^2\ge G(x)-C_t A_R .
 \]
-By \eqref{eq:scales}, for small enough fixed $\lambda>0$ we have
-$K_h(x)\ge G(x)/2$ if $1\vee r\le 4\lambda R$.
-Let $k_j=K_h(je_1)$. These numbers are strictly positive and
-log convex in $j\ge0$. For positivity one may condition on the
-exterior of a finite nearest-neighbour path. The endpoint covariance
-in the path is positive since the transition kernels are strictly
-increasing, and the two conditional means are positively correlated
-by association. For log convexity reflect the two centred spins at
-positions $0,e_1$ about the plane with first coordinate $(j+1)/2$,
-$j\ge1$. Positivity of the resulting Gram matrix gives
-$k_j^2\le k_{j-1}k_{j+1}$. Indeed a site reflection gives a
-conditional square given the plane. For a bond reflection, each
-crossing weight has the positive expansion
-$\cosh(\beta_c)(1+\tanh(\beta_c)\sigma_i\sigma_{i'})$.
-Expand these products in symmetric finite boxes and take the limit.
+By \eqref{eq:scales} we fix a small $\lambda>0$ such that $K_h(x)\ge G(x)/2$ whenever $1\vee r\le 4\lambda R$. For $k_j=K_h(je_1)$ we verify that $(k_j)_{j\ge0}$ is strictly positive and log convex. For $k_j>0$ we condition on the exterior of a finite nearest-neighbour path: the endpoint covariance along the path is $>0$ since transition kernels are strictly increasing, and both conditional means are positively correlated by FKG. For log convexity we reflect centred spins at $0$ and $e_1$ across the plane $z_1=(j+1)/2$ ($j\ge1$). Gram positivity then gives us $k_j^2\le k_{j-1}k_{j+1}$. A site reflection yields a conditional square given that plane, but for a bond reflection we expand every crossing weight as $\cosh(\beta_c)(1+\tanh(\beta_c)\sigma_i\sigma_{i'})$ in symmetric free boxes and take the infinite-volume limit.
 
-For $l=\lfloor\lambda R\rfloor$ the preceding small-distance bounds
-and \eqref{eq:scales} yield $k_l\le C_\lambda A_R$ and
-$k_{2l}\ge c_\lambda A_R$. Monotonicity of successive log slopes
-now gives
+With $l=\lfloor\lambda R\rfloor$, our short-distance bounds and \eqref{eq:scales} give $k_l\le C_\lambda A_R$ and $k_{2l}\ge c_\lambda A_R$. Log convexity therefore yields
 \[
  k_j\ge k_{2l}(k_{2l}/k_l)^{(j-2l)/l}
        \ge c A_R e^{-Cj/R}\qquad (j\ge2l).
 \]
-To pass to general $x$, make its coordinates nonnegative by
-symmetry. Reflection in $z_1-z_2=x_1$ takes $x$ to
-$(x_1+x_2,0,x_3)$. Both $0$ and $x$ are on the same closed side.
-The covariance can only decrease under this replacement.
-Indeed the two open sides have no bonds between them and are
-conditionally independent mirror images given the plane. Thus the
-difference of the two covariances is the mean of a nonnegative
-conditional covariance on one side. This argument can be made in
-reflection-symmetric finite free exhaustions. A second diagonal
-reflection gives $K_h(x)\ge k_{|x|_1}$. Together with the bound for
-$r\le4\lambda R$, this proves \eqref{eq:pair}.
+For general $x\in\mathbb Z^3$ we make all coordinates of $x$ nonnegative by symmetry and reflect across the diagonal plane $z_1-z_2=x_1$. That plane maps $x$ to $(x_1+x_2,0,x_3)$ and keeps both $0$ and $x$ on one closed side. Since the two open sides share no bonds and are conditionally independent mirror images given that plane, $K_h(x)-K_h(x_1+x_2,0,x_3)$ equals the mean of a conditional covariance on one side, which is $\ge 0$. Thus $K_h$ cannot increase under this reflection (checked in symmetric free boxes, cf.~\cite{MMS}). A second diagonal reflection gives us $K_h(x)\ge k_{|x|_1}$, and when we combine it with $K_h(x)\ge G(x)/2$ for $r\le4\lambda R$ we prove \eqref{eq:pair}.
 
-In particular the lattice mass
+By log convexity the lattice mass
 \begin{equation}\label{eq:mlat}
  m_{\rm lat}(h)=\lim_{j\to\infty}-j^{-1}\log K_h(je_1)
 \end{equation}
-exists by log convexity, and is between $c/R$ and $C/R$.
-Inverting $s_R$ as in \eqref{eq:rv} proves the exponent in
-Theorem~\ref{thm:mix}.
+exists and satisfies $c/R\le m_{\rm lat}(h)\le C/R$. Inverting $s_R$ via \eqref{eq:rv}, we deduce $\nu_h = 1/y_h$ as in Theorem~\ref{thm:mix}.
+
 \section{The continuum magnetic field}\label{sec:cont}
 
 \subsection{Uniform integrability}
-For a real Schwartz test $f$ set
-$N(f)=\sup_x(1+|x|)^6|f(x)|$. In the homogeneous field $h=t/s_R$
-with $|t|\le T$, and also for any profile of fields bounded by
-$T/s_R$ in absolute value, we have
+For any real Schwartz test $f$ we let $N(f)$ be $\sup_x(1+|x|)^6|f(x)|$. Under the homogeneous field $h=t/s_R$ with $|t|\le T$, or indeed under any field profile $g$ with $|g|\le T/s_R$, we have
 \begin{equation}\label{eq:contvar}
  |\mathbb E X_R(f)|\le C_T N(f),\qquad
  \mathbb E e^{u(X_R(f)-\mathbb E X_R(f))}
            \le \exp(Cu^2 N(f)^2),\qquad u\in\mathbb R .
 \end{equation}
-Indeed the site means lie between the two extreme constant-field
-means by monotonicity, so \eqref{eq:mag} gives the first assertion.
-For every further real tilt, the variance is bounded by
-$\mathbb E_0 X_R(|f|)^2$ by association and \cite[Corollary 1.3]{DSS}.
-This is at most $C N(f)^2$. To see this, partition into cubes
-of side $R$ indexed by $\mathbb Z^3$. On one cube the sum of the
-zero-field pairs is at most $CR^3\chi_R\le C's_R^2$. Add the
-resulting $L^2$ bounds with the summable supremum weights of $f$.
-Integrate the variance bound twice, first on finite supports and
-then by truncation. In particular the laws are tight on tempered
-distributions. For detail, the second moments of the Hermite
-coefficients grow at most polynomially in the index, since a
-Schwartz seminorm of a Hermite function grows at most polynomially
-by the raising and lowering identities and Sobolev embedding.
-A sufficiently strong inverse polynomial weight makes the expected
-weighted squared sequence norm bounded. Its balls are relatively
-compact in the space with one further inverse power in the weight,
-which embeds continuously into tempered distributions. This is
-also the tightness argument of \cite[Lemma 3.1]{CFT}.
+Since the site means lie between $\pm m(T/s_R)$ by monotonicity, \eqref{eq:mag} gives us the first inequality. For any further real tilt we bound $\operatorname{Var}(X_R(f))$ above by $\mathbb E_0 X_R(|f|)^2$ via FKG with \cite[Corollary 1.3]{DSS}. For the bound $\mathbb E_0 X_R(|f|)^2 \le C N(f)^2$ we tile $\mathbb{Z}^3$ by cubes of side $R$ indexed by $\mathbb Z^3$. On any single cube $\sum G(x-y)$ is $\le CR^3\chi_R\le C's_R^2$. When we sum the resulting $L^2$ bounds against the summable supremum weights of $f$ we find $\le CN(f)^2$. If we integrate twice on finite supports and truncate, then we obtain the exponential bound in \eqref{eq:contvar}.
+
+From~\eqref{eq:contvar} we deduce that the laws of $X_R$ are tight in $\mathcal{S}'(\mathbb R^3)$, just as in \cite[Lemma 3.1]{CFT}. By the raising and lowering identities with Sobolev embedding, every Schwartz seminorm of a Hermite function is bounded by a power of its index, hence the second moments of the Hermite coefficients grow no faster than a polynomial. If we insert a large inverse power of the index, then the expected weighted $\ell^2$ norm is bounded. Its balls are precompact in a space with one extra inverse power that embeds continuously into $\mathcal{S}'(\mathbb R^3)$.
 
 \subsection{Removing a cutoff}
-Take any real $t$ and smooth compactly supported $0\le\eta\le1$
-equal to one on the continuum cube $Q_B$. The lattice law at
-fields $t\eta(z/R)/s_R$ is the tilt of the critical law by
-$\exp(t X_R(\eta))$, divided by its expectation. For fixed $\eta$
-the critical convergence and \eqref{eq:contvar} give the limiting
-law on all finite lists of smears, including moments, as
+For any real $t$ we let $\varphi$ be a smooth compactly supported cutoff with $0\le\varphi\le1$ that equals $1$ on $Q_B$. At the cutoff field $t\varphi(z/R)/s_R$, the lattice law is the tilt of the critical lattice law (at $h=0$) by $\exp(t X_R(\varphi))$ normalized by its mean. At fixed $\varphi$ we combine the zero-field limit from~\cite{CFT} with \eqref{eq:contvar}, which gives us the limiting law on all finite lists of smears, with all moments, as
 \begin{equation}\label{eq:tilt}
- d\mathbb P^{[t\eta]}=
-       \frac{\exp(t\Phi(\eta))}{\mathbb E\exp(t\Phi(\eta))}
+ d\mathbb P^{[t\varphi]}=
+       \frac{\exp(t\Phi(\varphi))}{\mathbb E\exp(t\Phi(\varphi))}
           \,d\mathbb P_0 ,
 \end{equation}
-where $\mathbb P_0$ denotes the law of $\Phi$.
+where $\mathbb P_0$ is the law of $\Phi$.
 
-For tests supported in $Q_A$, $A\ge1$ fixed, the joint lattice law
-under the cutoff differs in total variation from the homogeneous
-law by at most
+For tests supported inside $Q_A$ ($A\ge1$ fixed), we claim that the total-variation distance between the joint lattice law under $\varphi$ and $\mathbb P_{t/s_R}$ does not exceed
 \begin{equation}\label{eq:remove}
  C(A/B)^{(1+\varepsilon)/2}\qquad (B\ge C_0 A).
 \end{equation}
-Indeed condition on the lattice shell of radius $\lfloor BR\rfloor$.
-The two conditional laws inside agree for each shell assignment.
-In the homogeneous state the conditional probabilities of every
-event in the inner cube differ from the unconditional probabilities
-by at most this error, uniformly in the assignment. This is the
-first bound of \cite[Corollary 14.7]{CFT}, which allows arbitrary
-further fields of finite support, combined with \eqref{eq:scales}
-at the rounded radii. Pass to constant fields by the exhaustion
-of Section~\ref{sec:magmix}. An absolute log density bound $d$
-costs at most $e^d-1$ in total variation.
-Average with the shell law under the
-cutoff. The bound is independent of $t$ and of the outer support.
-For nonzero fixed $t$ and $A\le1$, taking the small set in \eqref{eq:mix}
-inside the lattice cube $Q_R$ gives exponential accuracy as well.
+For \eqref{eq:remove} we condition on the lattice shell of radius $\lfloor BR\rfloor$, where the two conditional laws inside the shell are identical for every spin assignment on it. Under $\mathbb P_{t/s_R}$ the conditional probability of any event in $Q_{AR}$ differs from its unconditional value by $\le C(A/B)^{(1+\varepsilon)/2}$ uniformly in the spins on the shell. Here we apply the first bound in \cite[Corollary 14.7]{CFT} with \eqref{eq:scales} at the rounded radii, which permits arbitrary further fields of finite support, and we extend it to constant $h$ as in Section~\ref{sec:magmix}.
 
-Thus the expectations of bounded continuous functions of compact
-smears have a unique subsequential limit. It is the limit of
-\eqref{eq:tilt} as $B\to\infty$ along any such family of cutoffs.
-Tightness gives a law $\mathbb P_t$ of a random tempered distribution
-$\Phi_t$, unique since compact smooth tests determine this law.
-The bounds \eqref{eq:contvar} give convergence of joint moments
-and allow Schwartz tests by smooth truncation. All statements here
-continue to hold when the scaled parameters tend to $t$, by first
-using the fixed-cutoff argument and then \eqref{eq:remove}.
-This includes $t=0$. Indeed, on any fixed list of compact smears
-the bound \eqref{eq:remove} passes to the limiting laws by testing
-against bounded continuous functions. Thus their expectations
-are uniform limits in $t$ of continuous expectations for the fixed
-cutoffs \eqref{eq:tilt}. In particular $\Phi_t$ tends in law to
-$\Phi$ as $t\to0$, with moment convergence by \eqref{eq:contvar}
-uniform on $|t|\le 1$. Spin reversal interchanges $t$ and $-t$.
+Since a log-density error $\le d$ gives a total-variation error $\le e^d-1$, we average over the spins on the shell under $\varphi$ and prove \eqref{eq:remove} with a constant $C$ that does not depend on $t$ or on $\operatorname{supp}\varphi$. If $t\ne 0$ is fixed with $A\le 1$, then we also place the small set of \eqref{eq:mix} inside $Q_R$ and obtain exponential accuracy in $B$.
+
+Hence the mean of any bounded continuous function of compact smears has a unique subsequential limit, namely the limit of \eqref{eq:tilt} as $B\to\infty$. By tightness we let $\mathbb P_t$ be the resulting law of a random tempered distribution $\Phi_t$, which is unique since compact smooth tests determine it. From \eqref{eq:contvar} we derive all joint moments in the limit, and we extend them to Schwartz tests by smooth truncation.
+
+The same proof holds when $t_R \to t$, since we pass to the fixed-cutoff limit before we invoke~\eqref{eq:remove}. Even at $t=0$, \eqref{eq:remove} holds for $\mathbb P_t$ on any finite list of compact smears against bounded continuous functions, hence their means are uniform limits in $t$ of continuous means under \eqref{eq:tilt}. Thus $\Phi_t \to \Phi$ in law as $t\to 0$, with uniform moment bounds on $|t|\le 1$ by \eqref{eq:contvar}, and spin reversal sends $t$ to $-t$.
 
 \subsection{Symmetries and short distances}
-The critical law is Euclidean invariant. Applying a rigid motion to
-\eqref{eq:tilt} just moves the cutoff, which still equals one on
-cubes of radii tending to infinity. Thus $\Phi_t$ is Euclidean
-invariant. By \eqref{eq:rv} and the change $R\mapsto bR$ in the
-lattice field, for $b>0$ we have jointly in the tests
+Since $\mathbb P_0$ is invariant under rigid motions, any rigid motion applied to \eqref{eq:tilt} merely moves $\varphi$, which still equals $1$ on cubes whose radii diverge. Hence $\Phi_t$ is Euclidean invariant. If we replace $R$ by $bR$ ($b>0$) in $X_R$ and invoke \eqref{eq:rv}, then we find
 \begin{equation}\label{eq:cont-dil}
- b^{-y_h}\Phi_t(f(\cdot/b))\ \overset{\rm law}{=}\ \Phi_{b^{y_h}t}(f).
+ b^{-y_h}\Phi_t(f(\cdot/b))\ \overset{\rm law}{=}\ \Phi_{b^{y_h}t}(f),
 \end{equation}
-Indeed the new scaled parameter is $t s_{bR}/s_R$. As $b\downarrow0$
-the right side converges in moments to $\Phi(f)$. Its fourth
-cumulant is therefore strictly negative for all sufficiently small
-$b$ for any fixed nonzero nonnegative compact smooth $f$. This
-excludes Gaussianity at every $t$.
+since the rescaled field is $t s_{bR}/s_R$. As $b\downarrow 0$ the right side tends in moments to $\Phi(f)$, whose fourth cumulant is $<0$ for any smooth compact $f\ge 0$ that is not identically zero. For all small $b$ we therefore see that $\Phi_t(f(\cdot/b))$ has a negative fourth cumulant, hence $\Phi_t$ cannot be Gaussian at any $t$.
 
 \subsection{Reflection and the gap}
-Use $x_1$ as time, let $\theta$ reflect it at zero and let
-$\tau_u$ translate supports by $u e_1$. For bounded complex
-continuous functions $F$ of finitely many real smooth compact
-smears in the open positive half-space, write $\Theta F$ for
-complex conjugation with all tests reflected. The form
+With $x_1$ as time we let $\theta$ be reflection of $x_1$ across $0$, and we let $\tau_u$ be translation of supports by $u e_1$. For bounded complex continuous functions $F$ of finitely many real smooth compact smears in $\{x_1>0\}$, we write $\Theta F$ for complex conjugation with reflected tests and form
 \[
-              (F,G)=\mathbb E_t[(\Theta F)G]
+              (F,G)=\mathbb E_t[(\Theta F)G].
 \]
-is positive semidefinite. Indeed, lattice site reflection in
-symmetric finite free boxes gives a conditional square and this
-passes first to infinite volume and then to the scaling limit. This
-applies to any plane by Euclidean invariance. Complete the quotient
-by null vectors and put $\Omega=[1]$. The quotient norm is at most
-the ordinary $L^2$ norm by Cauchy--Schwarz. In particular linear
-smears and their polynomials on the positive side also give vectors
-by approximation.
+This pairing is positive semidefinite. Indeed, in symmetric free boxes we use site reflections to form conditional squares that pass to $\mathbb P_h$ and then to $\mathbb P_t$, and we extend them to any plane by Euclidean invariance. On the completion of the quotient by null vectors we let $\Omega$ be the class $[1]$. By Cauchy--Schwarz the quotient norm is $\le \|\cdot\|_{L^2}$, hence linear smears with their polynomials on $\{x_1>0\}$ define vectors in our Hilbert space.
 
-For $u\ge0$ translation is symmetric for this form, and
-$(F,\tau_u F)=(\tau_{u/2}F,\tau_{u/2}F)\ge0$.
-Cauchy--Schwarz gives
-$\|\tau_u F\|^2\le\|F\|\|\tau_{2u}F\|$ in the form seminorm.
-Iterate and use the uniform ordinary $L^2$ bound by stationarity.
-This proves contractivity, including on null vectors.
-Continuity of translation on tests and bounded convergence give
-strong continuity first on cylinders and hence on the completion.
-Thus the translations induce a semigroup $e^{-uH_t}$ with
-nonnegative self-adjoint generator $H_t$ and $H_t\Omega=0$.
-This is the Osterwalder--Schrader time evolution of the spin field.
-We use only this Hilbert space construction.
+For every $u\ge 0$, $\tau_u$ is symmetric for $(\cdot,\cdot)$ with $(F,\tau_u F)=(\tau_{u/2}F,\tau_{u/2}F)\ge 0$. By Cauchy--Schwarz we have $\|\tau_u F\|^2\le\|F\|\|\tau_{2u}F\|$ in our form seminorm. If we iterate this bound against the uniform $L^2$ bound from stationarity, then we see that $\tau_u$ is a contraction which respects null vectors. Since translations act continuously on test functions, we get strong continuity of $\tau_u$ on cylinders and on the Hilbert space by bounded convergence. Thus $\tau_u$ induces a contraction semigroup $e^{-uH_t}$ whose generator $H_t$ is nonnegative and self-adjoint with $H_t\Omega=0$. For $\Phi_t$ we use this Osterwalder--Schrader semigroup~\cite{OS1,OS2} with no further axioms.
 
-Suppose $t\ne0$. Fix a bounded Lipschitz cylinder $F$ as above and
-centre it. Then for some $c_t>0$ independent of $F$,
+Suppose that $t\ne 0$. If we fix a bounded Lipschitz cylinder $F$ on $\{x_1>0\}$ and centre it, then for some $c_t>0$ that does not depend on $F$ we have
 \begin{equation}\label{eq:cont-gap}
             0\le(F,\tau_u F)\le C_{F,t}e^{-c_t u}\qquad (u\ge1).
 \end{equation}
-To check this, for any real local lattice function $D$ choose a sum
-$D^+=\sum_i d_i\sigma_i$ with each $2d_i$ at least the oscillation
-on flipping spin $i$. Then $D^+\pm D$ are increasing. Applying
-association with both choices of signs to two such functions and
-adding in pairs gives
-$|\operatorname{Cov}(D,E)|\le \operatorname{Cov}(D^+,E^+)$.
-For our lattice cylinder the $d_i$ can be taken to be the sum of
-the absolute test coefficients times a Lipschitz constant, with
-$\sum_i d_i\le C_F b_R$. Apply this to real and imaginary parts,
-using \eqref{eq:pair} at separation at least $uR$ and
-$b_R^2 A_R\asymp1$. Passing to the limit gives \eqref{eq:cont-gap}.
-Centred Lipschitz cylinders are dense in $\Omega^\perp$ by ordinary
-$L^2$ approximation. Their spectral measures vanish below $c_t$
-by \eqref{eq:cont-gap}, so the vacuum is simple and there is a gap.
+For \eqref{eq:cont-gap}, given any real local lattice function $D$, we let $D^+=\sum_i d_i\sigma_i$ be a linear majorant where $2d_i$ is $\ge$ the flip range of $D$ at site $i$ for all $i$, so that $D^+\pm D$ are both increasing. If we apply FKG with both signs to two such functions and add in pairs, then we deduce $|\operatorname{Cov}(D,E)|\le \operatorname{Cov}(D^+,E^+)$.
 
-For a nonnegative nonzero compact smooth test supported in
-$0<x_1<1$, the centred linear smear has reflected covariance with
-its time translate at least $c_{f,t}e^{-C_tu}$ for $u\ge1$.
-Indeed \eqref{eq:pair} supplies this lower bound after summing
-the two sets of coefficients, each of mass asymptotic to
-$b_R\int f$. In particular the orthogonal complement is nonzero
-and $\mathfrak m(t)=\inf\operatorname{spec}(H_t|_{\Omega^\perp})$
-is finite. Finally \eqref{eq:cont-dil} identifies the two Hilbert
-spaces by a unitary preserving the vacuum and carrying a time
-translation by $u$ at parameter $b^{y_h}t$ to one by $bu$ at
-parameter $t$. Hence $\mathfrak m(b^{y_h}t)=b\mathfrak m(t)$.
-Spin reversal gives the formula of Theorem~\ref{thm:field}.
-This completes its proof.
+For a lattice cylinder we let $d_i$ be a Lipschitz constant times the sum of $|f_k(i/R)|/s_R$, which satisfies $\sum_i d_i\le C_F b_R$. On real and imaginary parts we apply this bound, invoke \eqref{eq:pair} at distance $\ge uR$ with $b_R^2 A_R\asymp 1$, and pass to $\mathbb P_t$ for \eqref{eq:cont-gap}. Centred Lipschitz cylinders are dense in $\Omega^\perp$ (in the OS norm) by ordinary $L^2$ approximation. By \eqref{eq:cont-gap} their spectral measures carry no mass below $c_t$. Hence $\Omega$ is simple and $H_t$ has a positive gap.
+
+For any smooth compact $f\ge 0$ supported in $\{0<x_1<1\}$ that is not identically zero, we sum \eqref{eq:pair} over both coefficient sets, whose masses are asymptotic to $b_R\int f$. A centred linear smear therefore satisfies $(F,\tau_u F)\ge c_{f,t}e^{-C_tu}$ for $u\ge 1$. Hence $\Omega^\perp$ is nonzero and $\mathfrak m(t)=\inf\operatorname{spec}(H_t|_{\Omega^\perp})$ is finite. From \eqref{eq:cont-dil} we obtain a unitary map between the two Hilbert spaces that preserves $\Omega$ and intertwines $\tau_u$ at $b^{y_h}t$ with $\tau_{bu}$ at $t$. Thus $\mathfrak m(b^{y_h}t)=b\mathfrak m(t)$, and by spin reversal we obtain the gap law of Theorem~\ref{thm:field} and finish its proof.
+
 \section{Convergence of the mass in magnetic units}\label{sec:masstransfer}
 
-Fix $t\ne0$, take $h=t/s_R$, and write $m_*=\mathfrak m(t)$ for the gap above the
-vacuum of the Osterwalder--Schrader Hamiltonian of $\Phi_t$.
-We use Euclidean lengths $\|x\|_2$, retaining lattice cubes $Q_a$
-for the local tests.
+Throughout this section we fix $t\ne 0$, put $h=t/s_R$, and write $m_*=\mathfrak m(t)$ for the gap above $\Omega$ of $H_t$. By spin reversal we may suppose $t>0$. For separations we use Euclidean norm $\|x\|_2$, yet we keep lattice cubes $Q_a$ for local tests.
 
 \begin{proposition}\label{prop:masstransfer}
 Let $\mu_R=m_{\rm lat}(t/s_R)$ as in \eqref{eq:mlat}.
@@ -755,64 +461,35 @@ Thus the same limit holds for $R$ times the supremum of exponential
 decay rates valid in every direction with a finite prefactor.
 \end{proposition}
 
-The issue is that convergence of correlations at fixed rescaled
-distances could miss a slower exponential with vanishing weight.
-We first recover estimates at fixed distances for the effect of
-pinning an entire cube. Two separating shells then propagate those
-estimates to arbitrarily large distances.
+Convergence at fixed rescaled distances could miss a slower exponential tail whose amplitude tends to $0$ as $R\to\infty$. Here we rule out such a tail. First we prove $\limsup R\mu_R \le m_*$ in Subsection~6.1, then we lift continuum decay of block averages to fixed-distance bounds for pinning a whole cube in Subsection~6.2, and in Subsection~6.3 we carry those bounds across two separating shells (Figure~\ref{fig:twoshell}).
 
 \subsection{The upper bound on the lattice mass}
 
-Let $F$ be a bounded real Lipschitz function of a finite list of
-smooth compact spin smears supported in the open positive time
-half-space. Take time in the first coordinate. Write $F_R$ for its
-lattice version, centred in the law at $h$, and put
+For $\limsup R\mu_R\le m_*$ we take a bounded real Lipschitz function $F$ of finitely many smooth compact spin smears in $\{x_1>0\}$. Here we let $F_R$ be its lattice version centred under $\mathbb{P}_h$, and we set
 \[
  a_R(n)=\mathbb E_h[(\theta F_R)\,\tau_n F_R],
  \qquad n\ge 0,
 \]
-with reflection in time zero and translation of the support by
-$ne_1$. Site and bond reflection positivity give $a_R(n)\ge0$ and
-$a_R(n)^2\le a_R(n-1)a_R(n+1)$ for $n\ge1$. For the latter apply
-Cauchy--Schwarz at the plane of time $(n-1)/2$ to $F_R$ reflected
-in time zero and its translate one step farther into the past.
+where $\theta$ reflects $x_1$ across $0$ and $\tau_n$ translates supports by $ne_1$. From site and bond reflection positivity we get $a_R(n)\ge 0$ with $a_R(n)^2\le a_R(n-1)a_R(n+1)$ for all $n\ge 1$, where log convexity follows when we apply Cauchy--Schwarz across $x_1=(n-1)/2$ to $\theta F_R$ and its translate one step farther into the past.
 
-For fixed $R$, the covariance of two local functions is bounded
-in absolute value by the sum of their pairwise spin covariances
-weighted by the products of the respective single-spin Lipschitz
-constants. Indeed add and subtract each function from its linear
-majorant with those coefficients. The resulting functions are
-increasing, so the bound follows by adding pairs of FKG inequalities.
-For spin sites at temporal separation $j$ and arbitrary transverse
-displacement, reflection Cauchy--Schwarz at their temporal midpoint
-bounds their covariance by $K_h(je_1)$. As the supports are finite
-for fixed $R$, $\limsup_{n\to\infty}a_R(n)^{1/n}\le e^{-\mu_R}$.
-Log convexity therefore gives
+At any fixed $R$, the covariance $|C_h(D,E)|$ of two local functions is $\le$ the sum of $K_h(x-y)$ weighted by products of their single-spin Lipschitz constants. Indeed, we add and subtract both functions from their linear majorants with those coefficients so that both sums are increasing, and we then add pairs of FKG bounds. For two sites at time lag $j$ and arbitrary transverse displacement, we apply reflection Cauchy--Schwarz at their time midpoint and get covariance $\le K_h(je_1)$. Since supports are finite at fixed $R$, we have $\limsup_{n\to\infty}a_R(n)^{1/n}\le e^{-\mu_R}$. By log convexity we therefore obtain
 \[
- a_R(n)\le a_R(0)e^{-n\mu_R}.
+ a_R(n)\le a_R(0)e^{-n\mu_R},
 \]
-This also holds if some term vanishes, by the adjacent inequalities.
+and adjacent inequalities show that this bound holds even if some $a_R(n)$ vanishes.
 
-Take $n=\lfloor uR\rfloor$ and a subsequence realizing
-$\limsup R\mu_R$. Convergence of the field gives the continuum
-semigroup inequality on the centred vector represented by $F$,
-with decay rate $\limsup R\mu_R$. The rounding changes the test
-functions by $o(1)$ in smooth compact support norms, hence changes
-the smears by $o(1)$ in second mean by \eqref{eq:maglocalvar}
-and \eqref{eq:mag}. The complex linear span of these real test vectors is dense in the
-vacuum complement. The spectral theorem gives
-$\limsup R\mu_R\le m_*$.
+In the scaling limit we let $n$ be $\lfloor uR\rfloor$ along a subsequence that realizes $\limsup R\mu_R$. Since rounding alters the test functions by $o(1)$ in smooth compact support norms, by \eqref{eq:maglocalvar} with \eqref{eq:mag} it alters the smears by $o(1)$ in $L^2$. From $X_R\to\Phi_t$ we therefore obtain a continuum semigroup bound on the centred vector $[F-\mathbb E_t F]$ whose decay rate is $\limsup R\mu_R$. Since complex linear spans of such real vectors are dense in $\Omega^\perp$, we conclude from spectral theory that $\limsup R\mu_R\le m_*$.
 
 \subsection{From spin averages to constant assignments}
 
-Let $a=\lfloor\lambda R\rfloor$ for a small fixed $\lambda>0$ to
-be chosen, and abbreviate $Z_z=Z_{Q_a(z)}$ using the normalization
-of Section~\ref{sec:magmix}. For $e=\pm1$ set
+In this subsection we climb a two-step ladder from smooth block covariances $J_R(z)$ to mixed average-versus-pin ranges $U_R(z)$, and from there to pin-versus-pin ranges $V_R(z)$ at $\|z\|_2 \ge rR$. By applying Lemma~\ref{lem:maglocal} twice we turn the continuum decay $e^{-m_* r}$ into uniform control on constant-spin indicators.
+
+For a small fixed $\lambda>0$ that we choose shortly, we put $a=\lfloor\lambda R\rfloor$ and abbreviate $Z_z=Z_{Q_a(z)}$ in the notation of Section~\ref{sec:magmix}. For $e=\pm 1$ we define the two increasing functions
 \[
  W_z^e=\frac{e\,\mathbf 1_{\{\sigma\equiv e\text{ on }Q_a(z)\}}}
-                 {\mathbb P_h(\sigma\equiv e\text{ on }Q_a(z))}.
+                 {\mathbb P_h(\sigma\equiv e\text{ on }Q_a(z))},
 \]
-Both functions are increasing. At separated centres define
+and at separated centres we set
 \[
  \begin{aligned}
  J_R(z)&=C_h(Z_0,Z_z),\\
@@ -820,269 +497,144 @@ Both functions are increasing. At separated centres define
  V_R(z)&=\max_e D_h(W_0^e,Q_a(z)).
  \end{aligned}
 \]
-These quantities are uniformly bounded when $\|z\|_2\ge 10a$,
-by \cite[Corollary 14.7]{CFT} at bounded ratios and its exterior
-bound, since $\mathbb E_h|W_0^e|=1$ and
-$\mathbb E_h|Z_0|\le C$ by \eqref{eq:maglocalvar} and \eqref{eq:mag}.
+Whenever $\|z\|_2\ge 10a$, all three quantities are uniformly bounded by \cite[Corollary 14.7]{CFT}, since $\mathbb E_h|W_0^e|=1$ and $\mathbb E_h|Z_0|\le C$ by \eqref{eq:maglocalvar} and \eqref{eq:mag}.
 
-For every fixed $r\ge1$, provided $\lambda$ is sufficiently small,
+For every fixed $r\ge 1$, provided $\lambda$ is small enough, we claim that
 \begin{equation}\label{eq:masssmooth}
  \limsup_{R\to\infty}\sup_{\|z\|_2\ge rR} J_R(z)
-       \le C_\lambda e^{-m_* r}.
+       \le C_\lambda e^{-m_* r},
 \end{equation}
-Indeed, by nonnegative covariances we may majorize the coefficients
-of $Z_0$ by those of $C_\lambda X_R(f)$, where $f$ is a fixed
-nonnegative smooth radial cutoff equal to one on the unit ball and
-zero outside the ball of radius two. This uses
-$s_R/(|Q_a|\sqrt{A_a})\le C_\lambda$. Use its translate at $z$
-for $Z_z$. Along any sequence $z/R\to v$ the smeared covariance
-converges, by the same moving-test observation as above. In the
-continuum rotate $v$ to the time axis. For $\|v\|_2>6$ the
-covariance is bounded by a fixed squared norm times
-$\exp(-m_*(\|v\|_2-6))$, using the centred test translated to time
-three on the positive side. Bounded distances cost only a constant.
-Sequences with $\|z\|_2/R\to\infty$ contribute zero by summing
-\eqref{eq:pair} and using $b_R^2 A_R\asymp1$. This proves
-\eqref{eq:masssmooth} with a constant independent of $r$.
+where the constant $C_\lambda$ does not depend on $r$. Since our spin covariances are nonnegative, we majorize the coefficients of $Z_0$ by those of $C_\lambda X_R(f)$, where $f\ge 0$ is a fixed smooth radial cutoff that equals $1$ on $B(0,1)$ and $0$ outside $B(0,2)$ (here $s_R/(|Q_a|\sqrt{A_a})\le C_\lambda$). For $Z_z$ we use the translate $f(\cdot-z/R)$. Along any sequence with $z/R\to v$, we get convergence of $C_h(X_R(f),X_R(f(\cdot-z/R)))$ by Subsection~6.1. In $\mathbb R^3$ we rotate $v$ onto $e_1$. When $\|v\|_2>6$ we translate the centred test to $x_1=3$, where we bound its covariance above by a fixed squared norm times $\exp(-m_*(\|v\|_2-6))$. Bounded values of $\|v\|_2$ cost a constant factor, and for sequences with $\|z\|_2/R\to\infty$ we sum \eqref{eq:pair} and use $b_R^2 A_R\asymp 1$ to see that they tend to $0$. Thus we have proved \eqref{eq:masssmooth}.
 
-For an increasing $F$ supported outside $Q_{5Ha}(z)$, reveal
-the shell at radius $3Ha$ in patches of radius $a$. As in
-\eqref{eq:magtranslate}, this gives
+For any increasing $F$ supported off $Q_{5Ha}(z)$, we reveal the shell at radius $3Ha$ in patches of radius $a$ and get, just as in \eqref{eq:magtranslate},
 \[
  D_h(F,Q_{Ha}(z))\le C_H
- \max_{\|w-z\|_2\le B a} D_h(F,Q_a(w)),\qquad B=6H.
+ \max_{\|w-z\|_2\le B_0 a} D_h(F,Q_a(w)),\qquad B_0=6H.
 \]
-Choose $\delta C_H\le1/4$ in Lemma~\ref{lem:maglocal}, taking
-$M\ge1$. Then choose $\lambda\le\kappa$ so small that
-$10 B\lambda<1$ and $\exp(m_*B\lambda)<2$.
-For $\|z\|_2\ge R$ that lemma yields
+In Lemma~\ref{lem:maglocal} we choose $\vartheta>0$ with $\vartheta C_H\le 1/4$ (with $M_\vartheta\ge 1$), and then we pick $\lambda\le\kappa$ small enough that $10 B_0\lambda<1$ and $\exp(m_*B_0\lambda)<2$. For every $\|z\|_2\ge R$, Lemma~\ref{lem:maglocal} gives us
 \[
  \begin{aligned}
- U_R(z)&\le \tfrac14\sup_{\|w-z\|_2\le Ba}U_R(w)+M J_R(z),\\
- V_R(z)&\le \tfrac14\sup_{\|w-z\|_2\le Ba}V_R(w)+M U_R(z).
+ U_R(z)&\le \tfrac14\sup_{\|w-z\|_2\le B_0 a}U_R(w)+M_\vartheta J_R(z),\\
+ V_R(z)&\le \tfrac14\sup_{\|w-z\|_2\le B_0 a}V_R(w)+M_\vartheta U_R(z),
  \end{aligned}
 \]
-In the second inequality $C_h(W_0^e,Z_z)$ is bounded by the
-oscillation of the conditional mean of $Z_z$ given $Q_a(0)$,
-which is $U_R(z)$ by translation and reflection.
-Set
+where in the second inequality we bound $C_h(W_0^e,Z_z)$ above by the range of $\mathbb E_h[Z_z\mid\sigma_{Q_a(0)}]$, which equals $U_R(z)$ by translation and reflection.
+
+For $r\ge 1/2$ we define
 \[
  P_*(r)=\limsup_{R\to\infty}\sup_{\|z\|_2\ge rR}
-       \max\{V_R(z),4M U_R(z)\},\qquad r\ge1/2 .
+       \max\{V_R(z),4M_\vartheta U_R(z)\},
 \]
-The preceding uniform boundedness applies here. The two terms
-bounding $V_R$ each cost at most one quarter of the enlarged
-supremum. For $4M U_R$ the additional cost is $4M^2 J_R$.
-By \eqref{eq:masssmooth}, for $r\ge1$,
+which is uniformly bounded by what we proved on $\|z\|_2\ge 10a$. Both terms bounding $V_R$ contribute $\le \tfrac14 P_*(r-B_0\lambda)$, and for $4M_\vartheta U_R$ the extra term is $4M_\vartheta^2 J_R$. By \eqref{eq:masssmooth} we therefore obtain
 \[
- P_*(r)\le \tfrac12 P_*(r-B\lambda)+C_\lambda e^{-m_*r}.
+ P_*(r)\le \tfrac12 P_*(r-B_0\lambda)+C_\lambda e^{-m_*r}\qquad (r\ge 1).
 \]
-Multiplying by $e^{m_*r}$ and iterating down to $r<1$ shows that
-$P_*(r)\le C_\lambda e^{-m_*r}$. In particular, for each fixed $r\ge1$
-and all sufficiently large $R$ depending on $r$,
+Multiplying by $e^{m_*r}$ and iterating down to $r<1$, we deduce $P_*(r)\le C_\lambda e^{-m_*r}$. For every fixed $r\ge 1$ and all sufficiently large $R$ depending on $r$, we therefore get
 \begin{equation}\label{eq:masspin}
  \sup_{\|z\|_2\ge rR} V_R(z)\le 2C_\lambda e^{-m_*r}.
 \end{equation}
 
 \subsection{Propagation over two shells}
 
-Fix $0<\nu<m_*$ and choose $0<\rho<1/4$ so that
-$\nu(1+2\rho)<m_*$. For a large fixed $r$, consider two lattice
-shells
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_two_shell_transfer.pdf}
+\caption{Two-shell transfer in Section~\ref{sec:masstransfer} (Proposition~\ref{prop:masstransfer}). On the inner Euclidean shell $S_1$ ($\ell_1 = rR$) we use our homogeneous decay bound $V_R(z) \le 2C_\lambda e^{-m_* r}$ to control $D_h(F,Q_a)$ in terms of $D_h(F,E)$. On the outer shell $S_2$ ($\ell_2 = (1+\rho)rR$) we swap the roles of the two martingale increments via \cite[Corollary 14.7]{CFT} so that our contraction iterates to arbitrary distances.}
+\label{fig:twoshell}
+\end{figure}
+
+For any $0<\nu<m_*$ we pick $0<\rho<1/4$ with $\nu(1+2\rho)<m_*$. For a large fixed $r$ we let $S_1,S_2$ be the two lattice shells
 \[
  S_j=\{z:\ell_j\le\|z\|_2<\ell_j+1\},\qquad
- \ell_1=rR,\qquad \ell_2=(1+\rho)rR .
+ \ell_1=rR,\qquad \ell_2=(1+\rho)rR ,
 \]
-Each separates by the nearest-neighbour property. Partition each
-into patches, using the intersections with disjoint grid cubes of
-side $a$. Each patch lies in a cube $Q_a(z)$ centred on that patch.
-The number of patches on either shell is at most $C_\lambda r^3$
-for all sufficiently large $R$.
+both of which separate by nearest-neighbour geometry. If we intersect them with disjoint grid cubes of side $a$, then we split both shells into patches so that every patch lies in a cube $Q_a(z)$ centred on it, with $\le C_\lambda r^3$ patches on either shell for all large $R$.
 
-Take $F$ increasing and supported at Euclidean distances at least
-$2rR$ from the origin. Put $E=\{z:\|z\|_2<\ell_1+1\}$. Reveal
-the patches of $S_1$ for the covariance of $F$ with $W_0^e$.
-Bound each increment for $F$ by the range $D_h(F,E)$.
-For $W_0^e$ we now use the \emph{mean} absolute increment.
-By \eqref{eq:magpins} it is at most the unconditional oscillation
-on the patch and hence at most $V_R(z)$. Summing and using
-\eqref{eq:masspin} for the two signs gives
+For an increasing function $F$ supported at $\|x\|_2\ge 2rR$, we let $E$ be $\{z:\|z\|_2<\ell_1+1\}$ and reveal the patches of $S_1$ for $C_h(F,W_0^e)$. On every patch the step of $F$ is $\le D_h(F,E)$. Yet for $W_0^e$ we use its \emph{mean} absolute step, which by \eqref{eq:magpins} is $\le$ its unconditional range on that patch and hence is $\le V_R(z)$. If we sum over $S_1$ and apply \eqref{eq:masspin} to $e=\pm 1$, then we get
 \[
  D_h(F,Q_a)\le C_\lambda r^3 e^{-m_* r}D_h(F,E).
 \]
-On $S_2$ exchange the roles of the two estimates. Test with the
-normalized indicators of the constant signs on $E$.
-Their conditional means on every subset of $S_2$ are bounded by
-$C_\rho$ by \cite[Corollary 14.7]{CFT}, since the diameter of $E$
-divided by the gap is bounded solely in terms of $\rho$.
-Use \eqref{eq:magpins} on the increments of $F$. We get
+On the outer shell $S_2$ we swap the roles of our two bounds. Here we test with the normalized indicators of constant spins on $E$, whose conditional means on any subset of $S_2$ are $\le C_\rho$ by \cite[Corollary 14.7]{CFT} since $\operatorname{diam}(E)/\operatorname{dist}(E,S_2)$ depends only on $\rho$. If we apply \eqref{eq:magpins} to the steps of $F$, then we obtain
 \[
  D_h(F,E)\le C_{\lambda,\rho} r^3
                      \max_{z\in S_2}D_h(F,Q_a(z)).
 \]
-The range bound on the first shell uses no conditional version
-of \eqref{eq:masspin}. This is important because those sharp
-estimates were obtained in the homogeneous state.
+On $S_1$ we need no conditional version of \eqref{eq:masspin}, which is essential since we proved \eqref{eq:masspin} in $\mathbb P_h$ with no extra pins.
 
-Take $r$ so large that $C_{\lambda,\rho} r^6 e^{-m_* r}
-\le e^{-\nu(1+2\rho)r}$, then $R$ sufficiently large for this
-fixed $r$. Thus at each translated centre the oscillation contracts
-by at least this exponential factor, with displacement at most
-$(1+2\rho)rR$. Set $F=\sigma_x$. At centres $z$ with
-$\|z-x\|_2\ge 2rR$ we can iterate, stopping after
+For the induction step we choose $r$ so large that $C_{\lambda,\rho} r^6 e^{-m_* r}\le e^{-\nu(1+2\rho)r}$, and then $R$ large enough for this fixed $r$. At any translated centre $w$ we then have $D_h(F,Q_a(w))\le e^{-\nu(1+2\rho)r}\max_{z\in w+S_2}D_h(F,Q_a(z))$, with displacement $\le (1+2\rho)rR$. For $F=\sigma_x$ and any centre $z$ with $\|z-x\|_2\ge 2rR$, we iterate and stop after
 \[
  k=\left\lfloor\frac{\|z-x\|_2-2rR}{(1+2\rho)rR}\right\rfloor
 \]
-steps. The final oscillations are at most $C_\lambda\sqrt{A_R}$
-by \cite[Corollary 14.7]{CFT} applied from the single site.
-Consequently
+steps. By \cite[Corollary 14.7]{CFT} applied from $\{x\}$ the final ranges are $\le C_\lambda\sqrt{A_R}$, hence we obtain
 \[
  D_h(\sigma_x,Q_a(z))\le C_{\nu,t}\sqrt{A_R}
              \exp(-\nu\|z-x\|_2/R).
 \]
-To gain the other endpoint factor, use \eqref{eq:magshell} at the
-origin with $V=\{0\}$, $L=a$ and $d=\lfloor a/16\rfloor$ for
-$\|x\|_2\ge 4rR$. There are a bounded number of patches, and their
-enlargements to radius $a$ satisfy the preceding estimate. This
-gives $D_h(\sigma_x,\{0\})\le C_{\nu,t} A_R e^{-\nu\|x\|_2/R}$,
-since $A_a\asymp_\lambda A_R$. The covariance is at most this
-oscillation. For $R\le\|x\|_2\le4rR$ enlarge the constant using
-\eqref{eq:pair}. This proves \eqref{eq:sharpdecay} and therefore
-$\liminf R\mu_R\ge m_*$. The all-direction rate is at most
-$\mu_R$ and obeys the same lower bound after rescaling.
-\hfill$\square$
+For the second $\sqrt{A_R}$ factor when $\|x\|_2\ge 4rR$, we apply \eqref{eq:magshell} at $0$ with $V=\{0\}$, $L=a$, and $d=\lfloor a/16\rfloor$. There are $O(1)$ patches, whose enlargements to radius $a$ obey the bound we just proved for $D_h(\sigma_x, Q_a(z))$. Since $A_a\asymp_\lambda A_R$, we deduce $D_h(\sigma_x,\{0\})\le C_{\nu,t} A_R e^{-\nu\|x\|_2/R}$, where $K_h(x)$ is $\le D_h(\sigma_x,\{0\})$. On the remaining range $R\le\|x\|_2\le 4rR$ we enlarge $C_{\nu,t}$ via \eqref{eq:pair}, which establishes \eqref{eq:sharpdecay} with $\liminf R\mu_R\ge m_*$. Since the supremum of all-direction decay rates is $\le \mu_R$ and, multiplied by $R$, obeys this same lower bound, we have proved Proposition~\ref{prop:masstransfer}.
 \section{Thermodynamic response and Lee--Yang zeros}
 \label{sec:response}
 
 \subsection{Magnetization}
-For a smooth compactly supported $f$ of integral one,
+For any smooth compactly supported test $f$ with $\int f = 1$ we have
 \[
  \mathbb E_{t/s_R} X_R(f)
-    = b_R m(t/s_R) R^{-3}\sum_z f(z/R).
+    = b_R m(t/s_R) R^{-3}\sum_z f(z/R),
 \]
-The sum after normalization tends to one. By Theorem~\ref{thm:field}
-and \eqref{eq:mag} the limit $M$ at $t=1$ exists and is strictly
-positive and finite. For $t>0$ choose $R'$ by $s_{R'}=s_R/t$.
-Monotonicity and \eqref{eq:rv} imply $R'/R\to t^{-1/y_h}$,
-and hence $b_R/b_{R'}\to t^p$. Thus $b_R m(t/s_R)\to Mt^p$.
-This also proves $m(th)/m(h)\to t^p$ as $h\downarrow0$.
+where the normalized Riemann sum $R^{-3}\sum_z f(z/R)$ tends to $1$ as $R\to\infty$. By Theorem~\ref{thm:field} and \eqref{eq:mag} the limit $M=\lim b_R m(1/s_R)$ exists and is finite and positive. For any $t>0$ we pick $R'$ such that $s_{R'}=s_R/t$. Since $s_R$ is monotone, it follows from \eqref{eq:rv} that $R'/R\to t^{-1/y_h}$ and $b_R/b_{R'}\to t^p$, hence we obtain $b_R m(t/s_R)\to Mt^p$ and $m(th)/m(h)\to t^p$ as $h\downarrow 0$.
 
-For free cubes $\Lambda$ define $P_\Lambda(h)=|\Lambda|^{-1}
-\log Z_\Lambda(h)$. Tiling a large cube by cubes of side $n$ changes
-the pressure by at most $C/n$ in the large-volume limit. Indeed each
-removed edge costs at most $\beta_c$ in the logarithm and the leftover
-fraction vanishes at fixed $n$. This proves existence of $P$.
-At each real $h$, $P'_\Lambda(h)\to m(h)$ by uniqueness and the
-vanishing proportion of sites within any fixed distance of the
-boundary. The magnetization is continuous by local compactness and
-uniqueness as the field varies. Integrating yields $P'=m$. By
-\eqref{eq:mag} and dominated convergence, integration in $t$ gives
-the pressure assertion in \eqref{eq:eos} at the level of values.
+On free cubes $\Lambda$ we define $P_\Lambda(h)=|\Lambda|^{-1}\log Z_\Lambda(h)$. If we tile a large cube by cubes of side $n$, every edge we remove changes $\log Z_\Lambda$ by $\le \beta_c$, and the leftover boundary sites take a vanishing fraction at fixed $n$. Thus $P_\Lambda(h)$ varies by $\le C/n$ in the large-volume limit, hence $P(h)$ exists. At any real $h$ we have $P'_\Lambda(h)\to m(h)$ since $\mathbb P_h$ is unique and boundary shells carry a vanishing share of sites, and $m(h)$ is continuous in $h$ by local compactness and uniqueness. When we integrate we obtain $P'=m$, and by \eqref{eq:mag} and dominated convergence we integrate in $t$ to obtain our pressure limit in \eqref{eq:eos}.
 
 \subsection{The transform}
-We include the finite Lee--Yang argument to specify multiplicities
-and constants. After extraction of $e^{|\Lambda|h}$ the partition
-function is a polynomial of degree $|\Lambda|$ in $w=e^{-2h}$ with
-positive coefficients, reciprocal by spin reversal. Its zeros have
-modulus one. In fact assign a separate variable to each end of each
-edge and start with the product of edge factors
-$1+\lambda(u+v)+uv$, $\lambda=e^{-2\beta_c}$, up to constants.
-They do not vanish in the open unit bidisk since
-$|1+\lambda u|^2-|\lambda+u|^2=(1-\lambda^2)(1-|u|^2)>0$.
-For two variables at the same site replace $A+Bu+Cv+Duv$ by
-$A+Dw'$. With the other variables fixed in the disk, the diagonal
-quadratic has no zero there, whence $A\ne0$ and $|D|\le |A|$
-by the product of the roots (trivially if $D=0$).
-Thus the contraction preserves nonvanishing. Repetition keeps exactly
-the terms selecting all or none of the ends at each site. Isolated
-vertices contribute $1+w$. Setting the remaining variables equal
-gives the desired polynomial, so reciprocity proves the assertion.
+Here we include the finite Lee--Yang proof~\cite{LY} via Asano contraction~\cite{Asano} so that all multiplicities and constants stay explicit. After we factor out $e^{|\Lambda|h}$, $Z_\Lambda(h)$ is a polynomial of degree $|\Lambda|$ in $w=e^{-2h}$ with positive coefficients which is reciprocal by spin reversal, and we claim that every zero satisfies $|w|=1$. For the proof we assign a separate variable to both ends of every edge and start from $\prod (1+\varrho(u+v)+uv)$, where $\varrho=e^{-2\beta_c}$, up to constants. None of these factors vanishes on $\{|u|<1,|v|<1\}$, since $|1+\varrho u|^2-|\varrho+u|^2=(1-\varrho^2)(1-|u|^2)>0$.
 
-Write the roots as $e^{-2i\theta_j}$ with $\theta_j$ modulo $\pi$
-and give each $x_j=\sin^2\theta_j$ mass $1/|\Lambda|$, counting
-multiplicities. For the resulting probability $\mu_\Lambda$,
-taking absolute values of the factors gives for real $h$
+At any site carrying two variables we contract $A+Bu+Cv+Duv$ to $A+Dw'$. When all other variables are fixed in $\{|z|<1\}$, the diagonal quadratic $A+(B+C)z+Dz^2$ has no zero there, hence $A\ne 0$ with $|D|\le |A|$ by its root product (trivially if $D=0$). Thus this contraction has no zero in $\{|z|<1\}$. If we repeat it at every site, then we keep the exact terms that select all or none of the incident ends, and isolated vertices contribute $1+w$. When we set all remaining variables equal to $w$ we recover the partition polynomial, so by reciprocity every root lies on $\{|w|=1\}$.
+
+In a finite free box we let $\mu_\Lambda$ be the probability measure that assigns mass $1/|\Lambda|$ (with multiplicity) to every $x_j=\sin^2\theta_j$, where the roots are $e^{-2i\theta_j}$ with $\theta_j$ modulo $\pi$. If we take absolute values for real $h$, then under $\mu_\Lambda$ we obtain
 \[
  P_\Lambda(h)-P_\Lambda(0)=
  \tfrac12\int\log(1+\sinh^2(h)/x)\,d\mu_\Lambda(x).
 \]
-Differentiate at $h>0$ before taking limits. Every weak limit on
-$[0,1]$ satisfies
+At $h>0$ we differentiate first and pass to $|\Lambda|\to\infty$ afterwards, so that any weak limit $\mu$ on $[0,1]$ satisfies
 \begin{equation}\label{eq:st}
  \int\frac{d\mu(x)}{v+x}
      =\frac{m(h)}{\sinh h\cosh h},\qquad v=\sinh^2 h>0.
 \end{equation}
-These values determine the probability, for instance by expansion
-at infinity and polynomial approximation. This proves the existence
-of the thermodynamic measure without taking a limit through the
-logarithmic singularity at the origin.
+Since these Stieltjes values determine $\mu$ uniquely (for instance by expanding at $\infty$ and polynomial approximation), the thermodynamic measure $\mu$ exists, and we never need any limit through $\log(1/x)$ at $x=0$.
 
 \subsection{Scaling of the measure and all derivatives}
-Let $\nu_R$ be $R^3$ times the pushforward of $\mu$ by $x\mapsto s_R^2x$.
-For $z>0$, put $t_R=s_R\operatorname{arsinh}(\sqrt z/s_R)$.
-Equation~\eqref{eq:st} gives
+Let $\nu_R$ be $R^3$ times the pushforward of $\mu$ under $x\mapsto s_R^2x$. For $z>0$ we put $t_R=s_R\operatorname{arsinh}(\sqrt z/s_R)$, and from \eqref{eq:st} we get
 \begin{equation}\label{eq:scaledst}
- S_R(z)=\int_0^\infty\frac{d\nu_R(x)}{z+x}
+ \mathcal{S}_R(z)=\int_0^\infty\frac{d\nu_R(x)}{z+x}
        =\frac{b_R m(t_R/s_R)}{\sqrt{z}\sqrt{1+z/s_R^2}}
-       \ \longrightarrow\ M z^{\alpha-1}.
+       \ \longrightarrow\ M z^{\alpha-1},
 \end{equation}
-Here $t_R\to\sqrt z$ and monotonicity sandwiches the numerator.
-For clarity consider the finite measures
-$d\lambda_R=(1+x)^{-1}d\nu_R$ on the one-point compactification
-$[0,\infty]$. Their masses are bounded by \eqref{eq:scaledst} at one.
-The integrals of $(1+x)/(z+x)$, with value one at infinity,
-determine a weak limit uniquely. Indeed under $u=1/(1+x)$ these
-functions are $1/(1+(z-1)u)$, determining every moment by expansion
-at one. By the beta integral the limit is
+since $t_R\to\sqrt z$ and monotonicity sandwiches $m(t_R/s_R)$. On $[0,\infty]$ we work with finite measures $d\lambda_R=(1+x)^{-1}d\nu_R$, whose total masses are bounded by \eqref{eq:scaledst} at $z=1$. Integrals of $(1+x)/(z+x)$ (equal to $1$ at $\infty$) uniquely determine any weak limit, since under $u=1/(1+x)$ they become $1/(1+(z-1)u)$ and expanding at $z=1$ recovers every moment. By the beta integral we identify this limit as
 \[
  d\lambda(x)=\frac{M\sin(\pi\alpha)}{\pi}
                     \frac{x^{\alpha-1}}{1+x}\,dx,\qquad
  \lambda(\{\infty\})=0 .
 \]
-It has no atoms, proving the counting formula of
-Theorem~\ref{thm:response} by restriction to $[0,u]$.
-Equivalently the mass of angles within distance $l/s_R$ of zero
-modulo $\pi$, multiplied by $R^3$, tends to
-$M\sin(\pi\alpha)l^{2\alpha}/(\pi\alpha)$ for $l>0$.
+Since $\lambda$ has no atoms, when we restrict it to $[0,u]$ we get Theorem~\ref{thm:response}'s counting law. Equivalently, $R^3$ times the mass of angles within $l/s_R$ of $0\bmod\pi$ tends to $M\sin(\pi\alpha)l^{2\alpha}/(\pi\alpha)$ for every $l>0$.
 
-The same weak convergence gives local uniform convergence of $S_R$
-on $\mathbb C\setminus(-\infty,0]$, since the bounded continuous
-kernels against $\lambda_R$ vary continuously in the uniform norm
-on compact subsets of this domain. For real $t>0$,
+By the same weak limit we get local uniform convergence of $\mathcal{S}_R$ on $\mathbb C\setminus(-\infty,0]$, since bounded continuous kernels against $\lambda_R$ vary continuously in the uniform norm on compact subsets of $\mathbb C\setminus(-\infty,0]$. For real $t>0$ we write
 \[
  b_R m(t/s_R)=s_R\sinh(t/s_R)\cosh(t/s_R)
-                   S_R\big(s_R^2\sinh^2(t/s_R)\big).
+                   \mathcal{S}_R\big(s_R^2\sinh^2(t/s_R)\big).
 \]
-The right side extends analytically to a neighbourhood of every
-compact positive interval for all large $R$, with local uniform
-limit $Mt^p$. Cauchy's formula proves convergence with every
-derivative. In particular, for $j\ge1$,
+Its right side extends holomorphically to a neighbourhood of any compact interval in $(0,\infty)$ for all large $R$ with local uniform limit $Mt^p$. By Cauchy's formula every derivative converges. Hence for every $j\ge 1$ we have
 \[
  \lim_{h\downarrow0}\frac{h^j m^{(j)}(h)}{m(h)}
       =p(p-1)\cdots(p-j+1).
 \]
-At fixed $h>0$ these derivatives are the thermodynamic limits of
-the corresponding free-box derivatives by the same argument applied
-to the unscaled transform. For the first derivative the value equals
-the sum of the infinite-volume spin covariances. Indeed, starting in
-the homogeneous state, increasing the field from $h$ to $h+\epsilon$ on $Q_n$
-increases the central mean by at most
-$\epsilon\sum_{Q_n} K_h(x)$ by GHS. As $n\to\infty$ the new mean
-tends to $m(h+\epsilon)$ by uniqueness. Conversely for fixed $n$ the
-same increment is bounded by the full increment by monotonicity.
-Divide by $\epsilon$, let $\epsilon\downarrow0$ in this latter
-inequality and then let $n\to\infty$ to get equality. This completes
-the proof of Theorem~\ref{thm:response}.
+
+At fixed $h>0$, the same check on \eqref{eq:st} shows that $m^{(j)}(h)$ are thermodynamic limits of free-box derivatives. To identify $m'(h)$ with $\sum_x K_h(x)$, we start in $\mathbb P_h$ and raise the field from $h$ to $h+\epsilon$ on $Q_n$. By GHS we see that $\mathbb E[\sigma_0]$ rises by $\le \epsilon\sum_{Q_n} K_h(x)$, and as $n\to\infty$ it tends to $m(h+\epsilon)$ since Gibbs states are unique. Conversely, for fixed $n$ we bound this rise above by $m(h+\epsilon)-m(h)$ by monotonicity. Dividing by $\epsilon$, sending $\epsilon\downarrow 0$, and then sending $n\to\infty$, we establish $m'(h)=\sum_x K_h(x)$ and finish Theorem~\ref{thm:response}.
 
 \subsection{Amplitude ratios}
-The two length measurements most directly accessible from the
-covariance are its exponential length $\xi_{\rm exp}=1/m_{\rm lat}$
-and its second-moment length
+From $K_h$ we read off two natural length scales, namely $\xi_{\rm exp}=1/m_{\rm lat}$ and
 \[
- \xi_2(h)^2=\frac{\sum_x |x|^2 K_h(x)}{6\sum_x K_h(x)} .
+ \xi_2(h)^2=\frac{\sum_x |x|^2 K_h(x)}{6\sum_x K_h(x)} ,
 \]
-Here and below $|x|$ is Euclidean. Both probe the same scale, with
-a limiting ratio determined by the field at $t=1$.
+where $|x|$ is Euclidean length. Both lengths are of order $R$, and their limit ratio is fixed by $\Phi_1$.
 
 \begin{corollary}\label{cor:amplitudes}
 Let $\Gamma$ be the translation-reduced covariance measure of
@@ -1098,35 +650,22 @@ $\int\int f(u)g(u+v)\,du\,d\Gamma(v)$. Then $\int d\Gamma=Mp$ and
 \]
 \end{corollary}
 \begin{proof}
-Take $h=1/s_R$. The first relation follows from $b_Rs_R=R^3$
-and Proposition~\ref{prop:masstransfer}. For the second, set
+For $h=1/s_R$, we read off the first limit directly from $b_Rs_R=R^3$ and Proposition~\ref{prop:masstransfer}. For the second limit we introduce
 \[
- \Gamma_R=\frac{b_R^2}{R^3}\sum_x K_h(x)\,\delta_{x/R}.
+ \Gamma_R=\frac{b_R^2}{R^3}\sum_x K_h(x)\,\delta_{x/R},
 \]
-Its mass is $b_R m'(h)/s_R\to Mp$. By \eqref{eq:pair} and
-$b_R^2 A_R\asymp1$, the mass in $j\le |v|<j+1$ for integers
-$j\ge 2$ is bounded by $C(j+1)^3e^{-cj}$.
-Thus subsequential limits exist with convergence of every polynomial
-moment. The lower bound in \eqref{eq:pair} on $2\le |v|\le3$
-ensures a strictly positive second moment.
-For smooth compact tests the covariance of $X_R(f),X_R(g)$ equals
-the integral against $\Gamma_R$ of
-$R^{-3}\sum_z f(z/R)g(z/R+v)$. This converges uniformly as a
-function of $v$ to the indicated convolution by Riemann sums.
-Theorem~\ref{thm:field} identifies every limit with $\Gamma$,
-uniquely by taking $f$ from an approximate identity. The definition
-of $\xi_2$ gives the result.
+whose total mass is $b_R m'(h)/s_R\to Mp$. By \eqref{eq:pair} and $b_R^2 A_R\asymp 1$, the mass $\Gamma_R(\{j\le |v|<j+1\})$ is $\le C(j+1)^3e^{-cj}$ for every integer $j\ge 2$. Subsequential limits therefore exist, all polynomial moments converge along them, and \eqref{eq:pair} on $2\le |v|\le 3$ ensures that $\int |v|^2\,d\Gamma > 0$. For smooth compact $f,g$, we write $\operatorname{Cov}_h(X_R(f),X_R(g))$ as the integral against $\Gamma_R$ of $R^{-3}\sum_z f(z/R)g(z/R+v)$, which converges uniformly in $v$ to $\int f(u)g(u+v)\,du$ by Riemann sums. By Theorem~\ref{thm:field} we identify every subsequential limit with $\Gamma$, which is unique when we send $f$ along an approximate identity, and from the definition of $\xi_2$ we deduce the second limit.
 \end{proof}
+
 \section{Point correlations and susceptibility sum rules}\label{sec:pointlimits}
 
-Fix $t>0$ and $h=t/s_R$; constants in this section may depend on $t$. For $n\ge2$ let
+Throughout this section we fix $t>0$ and set $h=t/s_R$. Constants in this section may depend on $t$. For $n\ge 2$ we put
 \[
  U_{R,n}(x_1,\ldots,x_n)=
  b_R^n\operatorname{cum}_h(\sigma_{\lfloor R x_1\rfloor},\ldots,
                                       \sigma_{\lfloor R x_n\rfloor})
 \]
-with coordinatewise integer parts. Write $U_n^t$ for the connected
-$n$-point function of $\Phi_t$.
+with coordinatewise integer parts, and we write $U_n^t$ for the connected $n$-point function of $\Phi_t$.
 
 \begin{proposition}\label{prop:pointlimits}
 The functions $U_{R,n}$ converge locally uniformly on distinct
@@ -1140,197 +679,216 @@ variables with weight $\exp(c_{n,t}\max_i |x_i|)$. In particular
 \end{equation}
 \end{proposition}
 
-\begin{proof}
-\emph{Bounds near collisions.}
-For a list $I$ let $S_R(I)$ denote the moment of the corresponding
-normalized spins $b_R\sigma_{\lfloor R x_i\rfloor}$. Let
-$\mathcal W_R(I)$ be the sum over disjoint pairings of any subset
-of $I$ of the products of
-\[
- w_R(x_i-x_j)=1+(|x_i-x_j|+R^{-1})^{-3/2+\zeta}
-\]
-over the chosen pairs, including the empty product.
-We have $0\le S_R(I)\le C_n\mathcal W_R(I)$ for $|I|\le 2n$.
-Indeed join every spin to a single additional spin with coupling
-$h$ in a finite free box with no other field. Conditioning the
-additional spin to be positive recovers the field. Thus an even
-moment is unchanged in this zero-field representation, and an odd
-moment needs one extra insertion of the added spin. Apply the
-zero-field pairing inequality \cite[(2.13)]{CFT} on this finite
-graph and pass to the limit. Each ordinary pair is bounded after
-normalization by $C w_R$ by \eqref{eq:mag}, \eqref{eq:scales}
-and $K_h\le G$. A pair containing the additional spin costs only
-$b_R m(h)$. A fixed constant covers the rounding of positions.
+In Appendix~\ref{app:pointlimits} we give the full proof of Proposition~\ref{prop:pointlimits}. There we couple all spins to a ghost spin so that a zero-field Wick sum bounds lattice moments uniformly near collisions. Axial and diagonal transfer matrices then give us local equicontinuity on distinct tuples, which we extend across coordinate ties by induction with the identity theorem. If a separating gap splits a tuple, then reflection Cauchy--Schwarz gives uniform exponential decay of $U_{R,n}$ in the diameter, and analyticity in a complex field on finite cubes lets us equate $\int U_{R,n}(0,\cdot)$ with $\partial_t^{n-1}[b_R m(t/s_R)]$.
 
-\emph{Local convergence.}
-We detail the one-gap interpolation used here, following
-\cite[Lemma 3.2 and \S 3.4]{CFT}. Split a list of uniformly separated
-points by a fixed positive gap normal to an axis or to $e_i+e_j$.
-Move the later group by $u v$ for $v$ that axis vector or $e_i+e_j$
-and $u\in R^{-1}\mathbb Z$ near zero. For the lattice moments
-these grid values admit uniformly bounded holomorphic interpolations
-on a fixed disc about zero. To see this, in a finite-width cylinder
-include half the within-layer energy, including the magnetic term,
-on each side of a transition. The axial transfer is a positive
-diagonal congruence of a tensor product of the positive matrices
-$(e^{\beta_c st})_{s,t=\pm1}$. In the diagonal frame keep finite
-transverse intervals in $z_i-z_j$ and the remaining coordinate,
-with the natural parity on each slice of constant $z_i+z_j$.
-Successive transfers are a matrix and its transpose. Thus one step
-of $v$ gives a positive semidefinite transfer in both cases,
-normalized to norm one. Use the Perron vectors at the ends of the
-infinite cylinder. Choose two parallel slices of the same parity in
-the gap, leaving a fixed positive clearance on both sides and
-between them. Replace the transfer power between them by
-$T^{k+Ru}$, where $k$ is the original number of steps.
-On a small disc $\operatorname{Re}(k+Ru)>0$ this is a holomorphic
-contraction, with value zero on the kernel. The squared norms of
-the two end vectors are normalized real moments with each group
-doubled across its cut. They are uniformly bounded by the preceding
-pairing estimate since the doubled lists stay separated. The same
-real bounds apply in the cylinder by Griffiths comparison of its
-moments with full-lattice moments. Increasing the width at fixed
-mesh and taking a normal limit gives the assertion by uniqueness.
-
-First consider tuples with no coordinate ties, meaning that in
-each coordinate all entries are different. Locally, a coordinate
-change of one point is the difference of translations of two
-successive final segments in that coordinate order. Whole-list
-translations cost nothing. Cauchy's estimate for each gap thus
-gives local equicontinuity up to a rounding error $O(R^{-1})$.
-The limit is unique by convergence on smooth product tests and
-Riemann summation. Induct on the total number of coordinate ties.
-For a tied pair in coordinate $i$, take $j$ where it differs and
-choose a cut orthogonal to $e_i+e_j$ separating that pair and
-missing all points. For any sequence of lattice tuples tending to
-this configuration the preceding interpolations are normal on a
-common disc. At every sufficiently small positive real $u$, moving
-the later group breaks that tie and creates no new one. All
-subsequential holomorphic limits therefore agree there by induction,
-using grid translations tending to $u$. The identity theorem gives
-agreement at zero. This proves convergence along every approximating
-sequence, hence continuity and local uniform convergence by a
-diagonal argument. It passes to cumulants by their polynomial formula.
-On compact sets $\mathcal W_R$ is dominated by a locally integrable
-function, since pairs in each term are disjoint. The same holds
-for products on disjoint sublists. This proves the density assertion
-also across coincidences, by dominated convergence and Theorem~\ref{thm:field}.
-
-\emph{Large distances.}
-Write $D=\max_{i,j}|x_i-x_j|$. For $D$ larger than a constant
-depending on $n$, a coordinate cut has gap at least
-$D/(\sqrt3(n-1))$ before rounding. For sublists $I,J$ on opposite
-sides, the difference $S_R(I\cup J)-S_R(I)S_R(J)$ is bounded in
-absolute value by
-\[
- C_n e^{-c_{n,t} D}\mathcal W_R(I)\mathcal W_R(J).
-\]
-Indeed, choose a lattice plane on each side at distance between
-one and two scaled units into the gap. Centre each product and
-reflect in its own plane. The squared reflection norms are at most
-$C_n\mathcal W_R(I)^2$ and $C_n\mathcal W_R(J)^2$ by the doubled-list
-bound, since every pair crossing the reflection plane costs a
-constant. Propagation between these two planes costs
-$e^{-\mu_R k}$ with $\mu_R=m_{\rm lat}(h)$ and $k$ the number
-of lattice steps between them. Apply reflection Cauchy--Schwarz
-at their midpoint and the bound
-$a_R(k)\le a_R(0)e^{-\mu_R k}$ of Section~\ref{sec:masstransfer}
-to each centred local product. Here $R\mu_R$ is bounded below.
-Replacing each crossing moment by the product on its two sides
-makes the cumulant zero by independence of the two lists.
-Telescoping the replacements in the partition formula therefore
-gives $|U_{R,n}|\le C_n e^{-c_{n,t}D}\mathcal W_R(\{1,\ldots,n\})$,
-also for bounded $D$ after adjusting the constant. With $x_1=0$
-this bound is integrable uniformly even after multiplying by
-$e^{c_{n,t}D/2}$ since the integral of the pairing majorant in a cube
-grows at most polynomially. This proves weighted convergence with
-a possibly smaller exponent.
-
-\emph{Identifying the integral.}
-At fixed $h>0$ vary the field to $z$ on a finite cube about zero,
-keeping $h$ elsewhere. The central mean is analytic and locally
-bounded uniformly in the cube on $\operatorname{Re}z>0$.
-Indeed in a finite free volume write the partition polynomial in
-the separate variable $w$ at the origin as $A+B w$. The multivariate
-disk argument in Section~\ref{sec:response} gives $A\ne0$ and
-$|B/A|\le1$ for the other variables in the open disk. Thus
-$(A-Bw)/(A+Bw)$ at $w=e^{-2z}$ is bounded in absolute value by
-$(1+|w|)/(1-|w|)$. Take first the thermodynamic limit, then enlarge
-the cube. At each step real convergence by uniqueness and normal
-families give convergence with derivatives. At $z=h$ the derivative
-of order $n-1$ for the finite perturbation is the sum of the
-unscaled cumulants with first site zero and all other sites in the
-cube, by differentiation of this finite tilt. Their absolute
-summability in the regime under consideration follows from the
-preceding bound. Therefore the integral of $U_{R,n}(0,\cdot)$ is
-exactly $b_R^n R^{-3(n-1)}m^{(n-1)}(h)$, which is
-$\partial_t^{n-1}[b_R m(t/s_R)]$. Theorem~\ref{thm:response}
-and weighted convergence prove \eqref{eq:magpoint}.
-\end{proof}
 \begin{corollary}\label{cor:strictlength}
 The limiting ratio $\xi_2/\xi_{\rm exp}$ in
 Corollary~\ref{cor:amplitudes} is strictly less than one.
 \end{corollary}
 \begin{proof}
-Write $m_*=\mathfrak m(1)$ and let $g_*(|x|)$ be the radial
-density of $\Gamma$. By Proposition~\ref{prop:pointlimits},
-\eqref{eq:pair} and \eqref{eq:scales}, it is continuous at positive
-radii, exponentially decreasing in the sense of an upper bound at
-infinity, and satisfies
+For $m_*=\mathfrak m(1)$ we let $g_*(|x|)$ be the radial density of $\Gamma$. By Proposition~\ref{prop:pointlimits}, \eqref{eq:pair} and \eqref{eq:scales}, $g_*$ is continuous on $(0,\infty)$, is bounded above by an exponential at $\infty$, and satisfies
 \[
  c r^{-1-\varepsilon}\le g_*(r)\le C r^{-3/2+\zeta}
  \qquad(0<r\le1).
 \]
-The time marginal has even continuous density
-$k(s)=2\pi\int_{|s|}^\infty r g_*(r)\,dr$.
-For $s>0$, $u\ge0$ the gap gives
-$k(s+u)\le e^{-m_* u}k(s)$.
-Indeed take a centred linear test with a smooth unit mass time bump
-concentrating at $s/2$ and a transverse factor $L^{-1}f(\cdot/L)$
-with smooth compactly supported $f$ of unit $L^2(\mathbb R^2)$ norm.
-Pair its reflected copy with its translate by $u$ in time.
-The spectral bound gives this inequality before both limits, with
-the norm squared at $u=0$. As $L\to\infty$ the autocorrelation of
-the transverse factors tends to one at every fixed displacement
-and is bounded by one. Use dominated convergence and then shrink
-the time bump.
+Its time marginal has the even continuous density $k(s)=2\pi\int_{|s|}^\infty r g_*(r)\,dr$. We claim that $k(s+u)\le e^{-m_* u}k(s)$ for all $s>0$ and $u\ge 0$. For this bound we take a centred linear test formed by a smooth unit-mass time bump near $s/2$ times $L^{-1}f(\cdot/L)$, where $f$ is smooth and compactly supported with $\|f\|_{L^2(\mathbb R^2)}=1$. We pair its reflected copy with its time translate by $u$, so our spectral bound gives the corresponding exponential decay inequality before both limits (with squared norm at $u=0$). As $L\to\infty$ the autocorrelation of $L^{-1}f(\cdot/L)$ tends to $1$ at every fixed translation and is bounded in modulus by $1$. We therefore apply dominated convergence and shrink our time bump.
 
-Thus $e^{m_*s}k(s)$ is nonincreasing for $s>0$. It is nonconstant
-because $k(0)-k(s)\ge c s^{1-\varepsilon}$ at small $s$.
-Weighting an exponential law of rate $m_*$ by this decreasing
-factor and renormalizing strictly decreases its second moment,
-by the strict negative covariance with $s^2$ (compare two
-independent draws). By rotation invariance this gives
+Hence $e^{m_*s}k(s)$ is nonincreasing on $(0,\infty)$. It cannot be constant, since $k(0)-k(s)\ge c s^{1-\varepsilon}$ for small $s$. Indeed, if $e^{m_* s}k(s)$ were constant on $(0, s_0]$, then $k(0)-k(s) = k(0)(1 - e^{-m_* s}) \le k(0) m_* s$, which contradicts $k(0)-k(s) \ge c s^{1-\varepsilon}$ as $s \downarrow 0$ since $\varepsilon < \tfrac12 < 1$. If we weight an exponential law of rate $m_*$ by this nonconstant decreasing factor and renormalize it, then its second moment drops strictly since it has strict negative covariance with $s^2$ (as we see from two independent draws). By rotation invariance we deduce
 \[
  \frac{\int |x|^2\,d\Gamma(x)}{3Mp}
  =\frac{\int_0^\infty s^2 k(s)\,ds}{\int_0^\infty k(s)\,ds}
- <\frac{2}{m_*^2}.
+ <\frac{2}{m_*^2},
 \]
-The claim follows.
+which proves Corollary~\ref{cor:strictlength}.
 \end{proof}
-\section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
 
-\begin{thebibliography}{9}
+\section{Discussion}\label{sec:discussion}
+
+Combined with~\cite{CGN2,CJN,JK} in $d=2$ and~\cite{Panis} in $d \ge 4$, our theorems fix $\nu_h$ for critical Ising ferromagnets in every dimension $d \ge 2$. In Sections~\ref{sec:magmix}--\ref{sec:pointlimits} we go further in $d=3$. For every $t\ne 0$ we construct the unique massive field $\Phi_t$ which is reflection positive and not Gaussian, we prove $R m_{\mathrm{lat}}(t/s_R) \to \mathfrak{m}(t)$, we establish $\delta = (3-\Delta)/\Delta$ with all derivatives and near-origin scaling for $\mu$, and we prove $\lim_{h\downarrow 0} \xi_2(h)/\xi_{\mathrm{exp}}(h) < 1$.
+
+Here we take $\Phi$ from~\cite{CFT} as input, and our work is restricted to fixed $\beta_c$ for the nearest-neighbour ferromagnet on $\mathbb{Z}^3$. We neither resolve the spectrum above $\mathfrak{m}(t)$ nor vary $\beta$, and four open questions remain.
+
+\begin{openquestion}[Isolated one-particle spectrum and bound states]
+Does the Osterwalder--Schrader Hamiltonian $H_t$ of $\Phi_t$ ($t \neq 0$) have an isolated simple eigenvalue at $\mathfrak{m}(t)$ corresponding to a stable particle, and does it admit secondary bound states below the two-particle threshold $2\mathfrak{m}(t)$, as in Zamolodchikov's two-dimensional $E_8$ spectrum~\cite{Zam}?
+\end{openquestion}
+
+\begin{openquestion}[Joint thermal and magnetic scaling plane]
+Can the scaling limit, uniform mixing bounds, and mass gap be extended to the full near-critical $(\beta - \beta_c, h)$ plane, yielding a rigorous crossover scaling form linking the magnetic exponent $\nu_h = 1/(3-\Delta)$ at $\beta = \beta_c$ to the thermal correlation-length exponent at $h = 0$?
+\end{openquestion}
+
+\begin{openquestion}[Universal amplitude ratios and pointwise cumulant signs]
+Can one establish quantitative two-sided bounds on the universal amplitude ratios $M/\mathfrak{m}(1)^3$ and $\lim_{h\downarrow 0}\xi_2(h)/\xi_{\mathrm{exp}}(h) \in (0,1)$ from Corollaries~\ref{cor:amplitudes} and~\ref{cor:strictlength}, and determine the pointwise signs of the connected $n$-point functions $U_n^t(x_1,\dots,x_n)$ for $n \ge 4$ (for $n = 3$, $U_3^t \le 0$ pointwise at $t > 0$ follows from the GHS inequality~\cite{GHS})?
+\end{openquestion}
+
+\begin{openquestion}[Universality across short-range three-dimensional ferromagnets]
+Do the massive scaling limit $\Phi_t$, the gap law $\mathfrak{m}(t) = |t|^{1/(3-\Delta)}\mathfrak{m}(1)$, and the universal amplitude ratios persist for finite-range ferromagnetic Ising interactions and lattice $\varphi^4_3$ models in the three-dimensional Ising universality class?
+\end{openquestion}
+
+\appendix
+\section{Proof of Proposition~\ref{prop:pointlimits}}\label{app:pointlimits}
+
+\begin{proof}[Proof of Proposition~\ref{prop:pointlimits}]
+For uniform bounds near collisions, given any list $I$ we let $S_R(I)$ be $\mathbb E_h\prod_{i\in I} b_R\sigma_{\lfloor R x_i\rfloor}$. We also let $\mathcal W_R(I)$ be the sum over all disjoint pairings of subsets of $I$ of products of
+\[
+ w_R(x_i-x_j)=1+(|x_i-x_j|+R^{-1})^{-3/2+\zeta}
+\]
+over the chosen pairs (with the empty product equal to $1$). Whenever $|I|\le 2n$, we claim that $0\le S_R(I)\le C_n\mathcal W_R(I)$.
+
+In a finite free box at $h=0$ we couple every spin $\sigma_x$ to one ghost spin $\sigma_*$ with coupling $h$, so conditioning $\sigma_*=+1$ recovers the field $h$. An even moment does not change on this zero-field graph, yet an odd moment requires one extra factor $\sigma_*$. On this finite graph we apply \cite[\S 2.1.2 and (2.13)]{CFT} and iterate it (Wick domination; see also~\cite{Newman}), after which we pass to $\mathbb Z^3$. By \eqref{eq:mag}, \eqref{eq:scales} and $K_h\le G$, every ordinary pair $\mathbb E_h[b_R^2\sigma_x\sigma_y]$ is $\le C w_R$, any pair with $\sigma_*$ contributes $b_R m(h)$, and a fixed constant absorbs the lattice rounding $\lfloor R x_i\rfloor$.
+
+For local limits we adapt one-gap holomorphic interpolation from \cite[Lemma 3.2 and \S 3.4]{CFT} to $h>0$. Suppose a tuple of uniformly separated points is split by a positive gap orthogonal to a coordinate axis or to $e_i+e_j$. Here we let $v$ be that axis vector or $e_i+e_j$, translate the later group by $u v$ for $u\in R^{-1}\mathbb Z$ near $0$, and show that these grid values admit uniformly bounded holomorphic interpolations on a fixed disc about $0$.
+
+Inside a finite-width cylinder we split the within-layer energy (including $h$) equally across both sides of every step, so the axial transfer matrix is a positive diagonal congruence of a tensor product of $(e^{\beta_c st})_{s,t=\pm 1}$. For the diagonal frame we keep finite transverse intervals in $z_i-z_j$ and the third coordinate with natural parity on slices of constant $z_i+z_j$, where successive transfers are $M$ and $M^*$. Either way, one step of $v$ gives us a positive semidefinite operator $T$ which we normalize to $\|T\|=1$. When we place Perron vectors at both ends of the infinite cylinder, we pick two parallel slices of the same parity inside the gap with fixed positive clearance on both sides and between them, and we replace $T^k$ by $T^{k+Ru}$ between those slices, where $k$ is the original step count.
+
+On a small disc where $\operatorname{Re}(k+Ru)>0$, $T^{k+Ru}$ is a holomorphic contraction that vanishes on $\ker T$. The squared norms of the two end vectors are normalized real moments with doubled groups across their cuts. Since those doubled lists stay separated, our pairing bound shows that they are uniformly bounded (and Griffiths comparison against $\mathbb Z^3$ carries those real bounds into any cylinder). If we widen the cylinder at fixed mesh and pass to a normal limit, then we obtain a uniformly bounded holomorphic interpolation of the grid values.
+
+At the base of our induction we treat tuples with no coordinate ties, where entries in every coordinate are distinct. Locally we express a coordinate translation of one point as the difference of translations of two successive final segments in that coordinate order, and whole-list translations do not change $S_R$. By Cauchy's estimate across every gap we therefore obtain local equicontinuity up to $O(R^{-1})$. Limits on smooth product tests and Riemann sums then make the limit unique.
+
+To handle coordinate ties between distinct points we induct on the number of coordinate ties. For a tied pair in coordinate $i$, we pick a coordinate $j$ where the two points differ and choose a cut orthogonal to $e_i+e_j$ that separates that pair and misses all points. Along any sequence of lattice tuples tending to this configuration, our holomorphic interpolations form a normal family on a common disc. At any small $u>0$, if we translate the later group we break that tie and introduce no new tie. By induction (via grid translations tending to $u$) we deduce that all subsequential holomorphic limits agree at $u$ and hence at $0$ by the identity theorem.
+
+Thus $S_R$ converges along every sequence, hence by a diagonal argument we obtain continuity and local uniform convergence, and moment-cumulant polynomials carry both to $U_{R,n}$. On compact sets $\mathcal W_R$ (and products on disjoint sublists) is dominated by an $L^1_{\mathrm{loc}}$ function since pairs in every term are disjoint. By dominated convergence and Theorem~\ref{thm:field} we see that this density limit holds across coincidences as well.
+
+For large separations we put $D_x=\max_{i,j}|x_i-x_j|$. Whenever $D_x > C(n)$, some coordinate cut has gap $\ge D_x/(\sqrt3(n-1))$ before we round. For sublists $I,J$ on opposite sides of that cut we claim that
+\[
+ |S_R(I\cup J)-S_R(I)S_R(J)| \le C_n e^{-c_{n,t} D_x}\mathcal W_R(I)\mathcal W_R(J).
+\]
+To check this we choose a lattice plane on either side between $1$ and $2$ scaled units into that gap, centre both products, and reflect both in their own planes. By our doubled-list bound the squared reflection norms are $\le C_n\mathcal W_R(I)^2$ and $\le C_n\mathcal W_R(J)^2$, since any pair across a plane costs a constant factor. Across the $k$ lattice steps between both planes we pay $e^{-\mu_R k}$ with $\mu_R=m_{\rm lat}(h)$ when we apply reflection Cauchy--Schwarz at their midpoint and use $a_R(k)\le a_R(0)e^{-\mu_R k}$ from Section~\ref{sec:masstransfer}.
+
+Here $R\mu_R$ is bounded below. If we replace every crossing moment by the product of the moments on its two sides, the cumulant vanishes by independence. If we telescope those replacements in the partition sum we deduce $|U_{R,n}|\le C_n e^{-c_{n,t}D_x}\mathcal W_R(\{1,\ldots,n\})$, and on bounded $D_x$ we adjust $C_n$. With $x_1=0$ this majorant is still uniformly integrable after we multiply it by $e^{c_{n,t}D_x/2}$, since $\int \mathcal W_R$ over a cube is bounded by a power of its side length. Thus we get weighted $L^1$ convergence.
+
+To prove \eqref{eq:magpoint}, at fixed $h>0$ we vary the field to a complex parameter $z$ on a finite cube $Q_N$ about $0$ and keep $h$ outside $Q_N$. We claim that $\mathbb E[\sigma_0]$ is analytic and locally bounded uniformly in $N$ on $\{\operatorname{Re}z>0\}$. In a finite free box we write the partition polynomial in the origin variable $w$ as $A+Bw$, where the disk check of Section~\ref{sec:response} gives $A\ne 0$ and $|B/A|\le 1$ whenever all other variables lie in $\{|w'|<1\}$, hence $|(A-Bw)/(A+Bw)|\le (1+|w|)/(1-|w|)$ at $w=e^{-2z}$. If we pass to $\mathbb Z^3$ and then send $N\to\infty$, real uniqueness and normal families give us convergence of all derivatives at both steps. When we differentiate at $z=h$, we equate $\partial_z^{n-1}\mathbb E[\sigma_0]$ with the sum of unscaled cumulants whose first site is $0$ and whose remaining sites lie in $Q_N$, which are absolutely summable by our exponential decay bound. Thus $\int U_{R,n}(0,\cdot)$ is $b_R^n R^{-3(n-1)}m^{(n-1)}(h) = \partial_t^{n-1}[b_R m(t/s_R)]$. From Theorem~\ref{thm:response} and weighted $L^1$ convergence we then obtain \eqref{eq:magpoint}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{26}
+\bibitem{A82} M. Aizenman,
+Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II,
+\emph{Comm. Math. Phys.} \textbf{86} (1982), 1--48.
+\url{https://doi.org/10.1007/BF01205659}
+
+\bibitem{ADC21} M. Aizenman and H. Duminil-Copin,
+Marginal triviality of the scaling limits of critical 4D Ising and $\phi_4^4$ models,
+\emph{Ann. of Math. (2)} \textbf{194} (2021), 163--235.
+\url{https://doi.org/10.4007/annals.2021.194.1.3}
+
+\bibitem{AF} M. Aizenman and R. Fern\'andez,
+On the critical behavior of the magnetization in high-dimensional Ising models,
+\emph{J. Stat. Phys.} \textbf{44} (1986), 393--454.
+\url{https://doi.org/10.1007/BF01011304}
+
+\bibitem{Asano} T. Asano,
+Lee--Yang theorem and the Griffiths inequality for the anisotropic Heisenberg ferromagnet,
+\emph{Phys. Rev. Lett.} \textbf{24} (1970), 1409--1411.
+\url{https://doi.org/10.1103/PhysRevLett.24.1409}
+
+\bibitem{CGN0} F. Camia, C. Garban and C. M. Newman,
+The Ising magnetization exponent on $\mathbb{Z}^2$ is $1/15$,
+\emph{Probab. Theory Related Fields} \textbf{160} (2014), 175--187.
+\url{https://doi.org/10.1007/s00440-013-0526-8}
+
+\bibitem{CGN1} F. Camia, C. Garban and C. M. Newman,
+Planar Ising magnetization field I. Uniqueness of the critical scaling limit,
+\emph{Ann. Probab.} \textbf{43} (2015), 528--571.
+\url{https://doi.org/10.1214/13-AOP881}
+
+\bibitem{CGN2} F. Camia, C. Garban and C. M. Newman,
+Planar Ising magnetization field II. Properties of the critical and near-critical scaling limits,
+\emph{Ann. Inst. Henri Poincar\'e Probab. Stat.} \textbf{52} (2016), 146--161.\\
+\url{https://doi.org/10.1214/14-AIHP643}
+
 \bibitem{CJN} F. Camia, J. Jiang and C. M. Newman,
 Exponential decay for the near-critical scaling limit of the planar Ising model,
 \emph{Comm. Pure Appl. Math.} \textbf{73} (2020), 1371--1405.
-arXiv:1707.02668v4.
+\url{https://doi.org/10.1002/cpa.21884}
+
+\bibitem{CLMX} C.-M. Chang, R. Liu, W.-J. Ma and F. Xu (contributors),
+From the 3D lattice Ising model to the Ising CFT. I. A non-Gaussian interacting quantum field theory,
+Hexagon 2612.02172v1, December 2026.\\
+\url{https://hexagonmath.org/2612.02172v1}
 
 \bibitem{DSS} J. Ding, J. Song and R. Sun,
 A new correlation inequality for Ising models with external fields,
-arXiv:2107.09243v3.
+\emph{Probab. Theory Related Fields} \textbf{186} (2023), 477--492.
+\url{https://doi.org/10.1007/s00440-022-01132-1}
+
+\bibitem{DC} H. Duminil-Copin,
+100 years of the (critical) Ising model on the hypercubic lattice,
+in \emph{Proceedings of the International Congress of Mathematicians 2022}, Vol.~1, EMS Press, 2023, pp.~164--210.\\
+\url{https://doi.org/10.4171/ICM2022/204}
+
+\bibitem{FKG} C. M. Fortuin, P. W. Kasteleyn and J. Ginibre,
+Correlation inequalities on some partially ordered sets,
+\emph{Comm. Math. Phys.} \textbf{22} (1971), 89--103.
+\url{https://doi.org/10.1007/BF01651330}
+
+\bibitem{Griffiths} R. B. Griffiths,
+Correlations in Ising ferromagnets. I,
+\emph{J. Math. Phys.} \textbf{8} (1967), 478--483.\\
+\url{https://doi.org/10.1063/1.1705219}
+
+\bibitem{GHS} R. B. Griffiths, C. A. Hurst and S. Sherman,
+Concavity of magnetization of an Ising ferromagnet in a positive external field,
+\emph{J. Math. Phys.} \textbf{11} (1970), 790--795.
+\url{https://doi.org/10.1063/1.1665211}
 
 \bibitem{CFT} T. C. Huang (contributor),
 Construction of the three-dimensional Ising conformal field theory,
 Hexagon 2612.02399v1, December 2026.
+\url{https://hexagonmath.org/2612.02399v1}
 
 \bibitem{JK} J. Jiang and F. R. Klausen,
 A simple proof of exponential decay for the near-critical planar Ising model,
-arXiv:2512.07554v2.
+arXiv:2512.07554v2, 2026.
+
+\bibitem{Kadanoff} L. P. Kadanoff,
+Scaling laws for Ising models near $T_c$,
+\emph{Physics Physique Fizika} \textbf{2} (1966), 263--272.\\
+\url{https://doi.org/10.1103/PhysicsPhysiqueFizika.2.263}
+
+\bibitem{LY} T. D. Lee and C. N. Yang,
+Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model,
+\emph{Phys. Rev.} \textbf{87} (1952), 410--419.
+\url{https://doi.org/10.1103/PhysRev.87.410}
+
+\bibitem{MMS} A. Messager and S. Miracle-Sol\'e,
+Correlation functions and boundary conditions in the Ising ferromagnet,
+\emph{J. Stat. Phys.} \textbf{17} (1977), 245--262.
+\url{https://doi.org/10.1007/BF01040105}
+
+\bibitem{Newman} C. M. Newman,
+Gaussian correlation inequalities for ferromagnets,
+\emph{Z. Wahrsch. Verw. Gebiete} \textbf{33} (1975), 75--93.
+\url{https://doi.org/10.1007/BF00538350}
+
+\bibitem{OS1} K. Osterwalder and R. Schrader,
+Axioms for Euclidean Green's functions,
+\emph{Comm. Math. Phys.} \textbf{31} (1973), 83--112.
+\url{https://doi.org/10.1007/BF01645738}
+
+\bibitem{OS2} K. Osterwalder and R. Schrader,
+Axioms for Euclidean Green's functions. II,
+\emph{Comm. Math. Phys.} \textbf{42} (1975), 281--305.
+\url{https://doi.org/10.1007/BF01608978}
 
 \bibitem{Panis} R. Panis,
 Mass scaling of the near-critical Ising model in dimensions $d\ge 4$,
-arXiv:2608.24868v1.
+arXiv:2608.24868v1, 2026.
+
+\bibitem{PL} O. Penrose and J. L. Lebowitz,
+On the exponential decay of correlation functions,
+\emph{Comm. Math. Phys.} \textbf{39} (1974), 165--184.
+\url{https://doi.org/10.1007/BF01614239}
+
+\bibitem{Widom} B. Widom,
+Equation of state in the neighborhood of the critical point,
+\emph{J. Chem. Phys.} \textbf{43} (1965), 3898--3905.
+\url{https://doi.org/10.1063/1.1696618}
+
+\bibitem{Zam} A. B. Zamolodchikov,
+Integrals of motion and $S$-matrix of the (scaled) $T=T_c$ Ising model with magnetic field,
+\emph{Int. J. Mod. Phys. A} \textbf{4} (1989), 4235--4248.
+\url{https://doi.org/10.1142/S0217751X8900176X}
 \end{thebibliography}
 \end{document}
