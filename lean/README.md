@@ -1,22 +1,32 @@
-# Lean proofs: deductive steps of the massive three-dimensional Ising field theory and its magnetic critical exponents
+# Lean 4 formalization: the critical 3D Ising model in a magnetic field
 
 The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_3d-ising-magnetic-mass-gap).
 
-This folder proves in Lean 4, with Lean's mathematical library, selected deductions of the paper: the magnetic exponents `1/(3 − Δ)` and `(3 − Δ)/Δ` and their ranges; the transfer of regular variation from the magnetic scale to the magnetization, the critical isotherm, the pressure and all their derivatives (Theorem 1.3); the correlation-length exponent (Theorem 1.2); the gap law of Theorem 1.1; the log-convexity, cross-ratio, covariance and recursion steps of Sections 3–6; the finite Lee–Yang theorem; the beta integral for the candidate Lee–Yang limit density; and the strict moment inequality behind Corollary 8.2, given the identification of the two lengths with moments of the time marginal. Inputs that the paper takes from its references or from its probabilistic constructions enter as explicit hypotheses. Every theorem uses only Lean's three standard axioms. The constructions of Theorems 1.1 and 1.2 themselves are not formalized: Lean's library does not yet contain Ising Gibbs states or the Osterwalder–Schrader reconstruction.
+This folder proves the main results of the paper in Lean 4 for the nearest-neighbour Ising model on ℤ³ itself:
 
-What is proved, and what is outside the formalization: [WHAT_TO_READ.md](WHAT_TO_READ.md).
+- Theorem 1.1, the magnetic field, its symmetries and its mass gap,
+- Theorem 1.2, mixing and the correlation length,
+- Theorem 1.3, the equation of state and the Lee–Yang zeros,
+- Proposition 6.1, the convergence of the lattice mass with the sharp bound (6.1),
+- Corollaries 7.1 and 8.2, the amplitude ratios, and the strict inequality for the ratio of the two correlation lengths,
+- Proposition 8.1, the limits of the point correlations with the sum rule (8.1).
+
+**What is assumed.** The hypotheses are six printed results of T. C. Huang, *Construction of the three-dimensional Ising conformal field theory* ([Hexagon 2612.02399v1](https://hexagonmath.org/2612.02399v1)) on the model at its critical coupling. No step of the paper itself is a hypothesis. The proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+[WHAT_TO_READ.md](WHAT_TO_READ.md) lists them and says where the statements and definitions are, and where the Lean proof takes another route than the text.
 
 ## How to verify
 
-1. Install Lean's toolchain manager `elan`: <https://lean-lang.org/install/>.
-2. In this folder, run
+Install [elan](https://github.com/leanprover/elan), which selects the Lean version of `lean-toolchain`. Then run in this folder:
 
-       bash scripts/check.sh
+```bash
+./scripts/check.sh
+```
 
-   It fetches the compiled Mathlib library, builds every proof, checks the hashes of the frozen statement files, and compares the axioms that Lean reports for each theorem with [AUDIT.md](AUDIT.md). It ends with these lines:
+Expected last line:
 
-       Audited 26 distinct declarations across 26 mapped rows (9 unmapped).
-       PASS Published AUDIT.md matches the permitted axiom reports.
-       PASS Build, source scan and mapped declaration audit.
+```text
+PASS Build, source scan and mapped declaration audit.
+```
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](../LICENSE).

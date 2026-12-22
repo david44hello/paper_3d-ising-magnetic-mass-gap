@@ -1,7 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import IsingMag.Defs.Exponents
+public import IsingMag.Definitions
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
@@ -85,7 +85,7 @@ private theorem scale_growth {s : ℝ → ℝ} {y : ℝ}
 
 /-- Transfer a limit along the magnetic scale to the full punctured right
 neighborhood. For each tail of scales, continuity supplies every small field. -/
-private theorem from_scale {s : ℝ → ℝ} {y : ℝ} (hy : 0 < y)
+public theorem from_scale {s : ℝ → ℝ} {y : ℝ} (hy : 0 < y)
     (hp : ∀ R, 1 ≤ R → 0 < s R) (hc : ContinuousOn s (Ici 1)) (hs : StrictMonoOn s (Ici 1))
     (hrv : ∀ a, 0 < a → Tendsto (fun R => s (a * R) / s R) atTop (𝓝 (a ^ y)))
     {F : ℝ → ℝ} {b : ℝ} (h : Tendsto (fun R => F (1 / s R)) atTop (𝓝 b)) :

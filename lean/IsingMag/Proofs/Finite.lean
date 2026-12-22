@@ -1,7 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import IsingMag.Defs.Exponents
+public import IsingMag.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.BilinearMap
@@ -11,10 +11,10 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
-# Finite-algebra and elementary-analysis rows
+# Finite algebra and elementary analysis
 
-Proofs of the rows `sec3_3_cross_ratio`, `sec5_4_cov_domination`, `sec5_4_contractivity`,
-`thm_1_1_gap_law`, `sec7_2_edge_factor` and `sec7_2_asano_contraction`.
+Cross ratios of positive tables (Section 3.3), contractivity from reflection positivity (Section 5.4),
+the scaling of the gap, and the edge factor and the Asano contraction for the zeros (Section 7.2).
 -/
 
 @[expose] public section

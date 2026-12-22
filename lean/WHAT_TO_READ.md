@@ -1,57 +1,86 @@
-# What is proved, and what is outside the formalization
+# What to read in this Lean 4 formalization
 
-The paper constructs the scaling limit of the critical nearest-neighbour Ising model on `ℤ³` in a magnetic field: a Euclidean invariant, reflection-positive, non-Gaussian field with a positive mass gap (Theorem 1.1), with mixing on the magnetic scale (Theorem 1.2) and the magnetic equation of state, critical isotherm exponent and Lee–Yang zero scaling (Theorem 1.3). These constructions use infinite-volume Ising Gibbs states, their scaling limits as random tempered distributions and the Osterwalder–Schrader reconstruction of a Hilbert space and time evolution. Lean's mathematical library has tempered distributions and the four functions theorem, but not yet Ising Gibbs states or the Osterwalder–Schrader reconstruction, so the constructions themselves are not formalized here.
+The main results of *Any Magnetic Field Opens a 3D Ising Mass Gap and Pins Down Critical Exponents* are proved here for the nearest-neighbour Ising model on ℤ³ itself: finite Gibbs weights on ±1 spins, their infinite-volume limits and the laws of the rescaled spin field. The hypotheses are six printed results of T. C. Huang, listed below. No step of the paper itself is a hypothesis. Every proof uses only the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
-This folder proves selected deductions of the paper: steps where the paper turns its inputs into the stated exponents, limits and inequalities. An input that the paper takes from its references ([CFT], [DSS]) or derives from the unformalized constructions enters the Lean statement as an explicit hypothesis. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) lists the paper's main claims and selected proof steps, each with its Lean theorem or the reason it is not formalized.
+## The main results
 
-## How the paper's objects are written in Lean
+| Paper | Lean | File |
+|---|---|---|
+| Theorem 1.1 | `IsingMag.magnetic_field` | `IsingMag/Paper/MagneticField.lean` |
+| Theorem 1.2 | `IsingMag.magnetic_length` | `IsingMag/Paper/MagneticLength.lean` |
+| Theorem 1.3 | `IsingMag.equation_of_state` | `IsingMag/Paper/EquationOfState.lean` |
+| Proposition 6.1 with (6.1) | `IsingMag.mass_convergence` | `IsingMag/Paper/MassConvergence.lean` |
+| Corollary 7.1 | `IsingMag.amplitude_ratios` | `IsingMag/Paper/AmplitudeRatios.lean` |
+| Corollary 8.2 | `IsingMag.length_ratio_lt_one` | `IsingMag/Paper/LengthRatio.lean` |
+| Proposition 8.1 with (8.1) | `IsingMag.point_limits` | `IsingMag/Paper/PointLimits.lean` |
 
-- **Exponents** (`IsingMag/Defs/Exponents.lean`). `yh Δ = 3 − Δ`, `pExp Δ = Δ / y_h`, `deltaExp Δ = 1/p`, `alphaExp Δ = (1 + p)/2`, where `Δ` is the spin dimension of the zero-field limit.
-- **The magnetic scale.** The normalization `R ↦ s_R` of equation (1.1) is a function `s : ℝ → ℝ`; `bScale s R = R³ / s_R` is `b_R`. Its inputs (positivity, continuity, strict monotonicity on `[1, ∞)`, and `s_{aR}/s_R → a^{y_h}`) are hypotheses.
-- **Thermodynamics.** The magnetization `m`, the pressure `P`, the lattice mass `μ` and the time marginal `k` of Section 8 are real functions; the properties the paper proves for them with Ising machinery (monotonicity, `P' = m`, the limit `M`, log convexity, the gap inequality) are hypotheses of the rows that use them.
-- **Limits.** `R → ∞` is `Filter.atTop`; `h ↓ 0` is `𝓝[>] 0`; locally uniform convergence on `(0, ∞)` is `TendstoLocallyUniformlyOn … (Set.Ioi 0)`.
+To check what is claimed, read these seven statements and `IsingMag/Definitions.lean`, which contains every definition they use. Its only import is Mathlib. `../comparator/Challenge.lean` has the same definitions and the seven statements in one file.
 
-## What is proved
+Two short theorems in `IsingMag/Lattice/Consistency.lean`, given all six inputs, tie the statements together. `mass_gap_unique` says that the field at `t ≠ 0` has only one mass gap, so `m₁ = m(1)` is the same number in Theorems 1.1 and 1.2, Proposition 6.1 and Corollary 7.1. `tendsto_boxMean_stateMagnetization` says that the magnetization of Theorem 1.3, a limit over boxes, is the mean of a spin in the infinite-volume state of Corollary 7.1, so the amplitude `M` is the same. Proposition 8.1 fixes its amplitude by its first clause, `b_R m(t/s_R) → M t^p` for all `t > 0`, with the mean in the infinite-volume state, so it is the same number too.
 
-Using only Lean's three standard axioms:
+## The six inputs
 
-- **Section 1:** for `1/2 < Δ < 3/4`, the ranges of `y_h`, `p`, `δ = (3 − Δ)/Δ` and `α`.
-- **Lemma 3.2 (proof):** the choice of `γ` and `J`, and both costs tend to zero.
-- **Section 6.3:** the choice of `r` with `C r⁶ e^{−m_* r} ≤ e^{−ν(1+2ρ) r}`.
-- **Section 7.2:** the Lee–Yang edge factor `1 + λ(u + v) + uv` does not vanish on the open unit bidisk, and the Asano contraction preserves nonvanishing; and the finite Lee–Yang theorem: for every finite simple graph and `0 ≤ λ < 1`, every zero of `Z(w) = ∑_{A ⊆ V} w^{|A|} λ^{|∂A|}` has modulus one.
-- **Section 7.3:** the beta integral for the candidate limit density: the density `(M sin(πα)/π) x^{α−1}` has Stieltjes transform `M z^{α−1}` and mass `M sin(πα) u^α/(πα)` on `(0, u]`.
+All of them are printed in T. C. Huang, *Construction of the three-dimensional Ising conformal field theory*, [Hexagon 2612.02399v1](https://hexagonmath.org/2612.02399v1).
 
-Given the paper's inputs as explicit hypotheses:
+| Lean | Place there | Content |
+|---|---|---|
+| `ZeroFieldMoments` | Theorem 1.1, a part | At zero field all joint moments of the rescaled spin on Schwartz functions converge, `1/2 < Δ < 3/4`, and the two-point function of the limit is a constant times abs(x − y)^(−2Δ). |
+| `ZeroFieldLimit` | Theorem 1.1 | The same, and the limit is Euclidean invariant, and its fourth cumulant is strictly negative on nonzero nonnegative tests with compact support. |
+| `PlusBoundaryBound` | Theorem 14.4 | The mean of a central spin with plus boundary at distance `r ≥ 1` is at most a constant times the square root of `A_r`. |
+| `PairAverageBound` | (4.20) | The pair function at maximum distance `r ≥ 1` is comparable to the average `A_r`. |
+| `AverageRatioBound` | (7.12) | Power bounds for the ratios `A_r / A_L`. |
+| `ConditionalOdds` | Corollary 14.7 with (14.19) | Bounds for the joint law of two separated sets of spins in finite free subgraphs with arbitrary fields. |
+| `OscillationBound` | (15.9) | An oscillation bound for fields of finite support that vanish on a cube. |
 
-- **Theorem 1.1:** the gap law `𝔪(t) = |t|^{1/y_h} 𝔪(1)`, given the dilation identity and spin reversal.
-- **Theorem 1.2:** the correlation length is `h^{−1/y_h + o(1)}` as `h ↓ 0`, given equation (2.1) and the bounds `c/R ≤ m_lat ≤ C/R`.
-- **Theorem 1.3:** `b_R m(t/s_R) → M t^p` locally uniformly and `m(th)/m(h) → t^p`; `R³[P(t/s_R) − P(0)] → M t^{1+p}/(1+p)`; and, given bounded holomorphic extensions on complex neighbourhoods, locally uniform convergence of all derivatives of both, with `h^j m^{(j)}(h)/m(h) → p(p−1)⋯(p−j+1)`.
-- **Equations (2.1), (2.2):** `b_{aR}/b_R → a^Δ`; `χ_L/χ_r ≤ C(L/r)^{2−ε}` and `b_r^{−2} ≍ A_r`.
-- **Lemma 3.2 (proof):** the first cost is at most `C' K^{−ε/2+γ(1−ε)}`.
-- **Section 3.3:** under the FKG lattice condition, every log cross ratio is at most `2B_*` in absolute value, also relative to the product of the marginals.
-- **Section 4 and equation (4.1):** the lower bound of a log-convex sequence, and existence of the lattice mass in `[c/R, C/R]`.
-- **Section 5.4:** `|Cov(D, E)| ≤ Cov(D⁺, E⁺)` under association, and contractivity of the time translations.
-- **Sections 6.1 and 6.2:** `a_R(n) ≤ a_R(0) e^{−nμ_R}`, also when a term vanishes; and the recursion gives `P_*(r) ≤ C e^{−m_* r}`.
-- **Corollary 7.1:** `h m(h) ξ_exp(h)³ → M/𝔪(1)³`.
-- **Corollary 8.2:** `e^{m_* s} k(s)` is nonconstant, and `∫ s² k / ∫ k < 2/m_*²`, so `m_* (∫ s² k / (2 ∫ k))^{1/2} < 1`. That this quantity is the limiting ratio `ξ_2/ξ_exp` uses the second relation of Corollary 7.1 and rotation invariance (`∫ |x|² dΓ/(3Mp) = ∫ s² k / ∫ k`), which are inputs here, not formalized.
+These are seven Lean predicates for six printed results, because Theorem 1.1 there has a short form for Theorem 1.3 here. Theorem 1.3 uses only `ZeroFieldMoments` and `PlusBoundaryBound`. The other six theorems use `ZeroFieldLimit`, which contains `ZeroFieldMoments`, and the last five rows.
 
-## Where a Lean proof takes another route
+The library proves the correlation inequalities that the paper cites: Griffiths, Fortuin–Kasteleyn–Ginibre (from Mathlib), Griffiths–Hurst–Sherman (`Lattice/GHS.lean`), Theorem 1.1 of Ding, Song and Sun for finite fields (`Lattice/DingSongSun.lean`), and the finite Lee–Yang theorem (`Proofs/LeeYang.lean`). It also proves the reconstruction of the Hilbert space and its semigroup from reflection positivity (`Lattice/HilbertEvolution.lean`, `Lattice/FieldHilbert.lean`).
 
-- **Section 7.3, the beta integral.** The Lean proof writes `1/(z + x)` as a Laplace integral, exchanges the integrals and uses Euler's reflection formula.
-- **Corollary 8.2.** The paper compares two independent draws from the weighted exponential law; the Lean proof compares the weighted density with the exponential one at the crossing point `√2/m_*`.
-- **Theorem 1.3, convergence of all derivatives.** The paper applies Cauchy's formula to the local uniform limit of the holomorphic extensions; the Lean proof obtains that limit from the uniform bound, Cauchy estimates and the real limit, by compactness and the identity theorem.
+`Lattice/InputsExample.lean` gives explicit numbers that satisfy `ZeroFieldMoments` and `PlusBoundaryBound` together. They are not the correlations of a spin model.
 
-## What is outside the formalization
+## How the objects are defined
 
-- Theorems 1.1 and 1.2 themselves: the construction, uniqueness, Euclidean invariance, reflection positivity and gap of `Φ_t`; the mixing estimate (1.2) and the pair bounds (1.3); equation (2.3) and infinite-volume uniqueness.
-- Lemma 3.1 and the probabilistic statement of Lemma 3.2; Proposition 6.1; Proposition 8.1 and the sum rule (8.1); the second relation of Corollary 7.1.
-- The identity between the pressure and the Lee–Yang measure, and the weak convergence of the weighted measures `λ_R`.
-- The inputs from [CFT] and [DSS].
+- **Critical coupling.** `criticalCoupling` is the infimum of the couplings `β ≥ 0` at which the mean of the central spin with plus boundary stays away from zero as the box grows.
+- **States.** `criticalState h` is the limit of the Gibbs laws of free cubes. Theorem 1.1 shows that the limit exists and does not depend on the boundary condition.
+- **The scale.** `criticalScale R` is `s_R` of (1.1), and `cubeAverage`, `realAverage` are the averages `A_r`.
+- **The field.** `magneticLaw R t` is the law of `X_R` on real tempered distributions with the topology of pointwise convergence and its Borel sets. `magneticLimit t` is the limit law `Φ_t`.
+- **The gap.** `HasMassGap μ m` says that there is a Hilbert space with the scalar product of reflection positivity and a semigroup that translates in the first coordinate, such that the only invariant vectors are the multiples of the vacuum, and on the orthogonal complement of the vacuum the norm at time `u` is exactly `exp (−m u)`. So `m` is the infimum of the spectrum of the generator there.
+- **Lengths.** `latticeMass h` is the inverse correlation length along an axis, `decayRate h` the supremum of the rates of uniform exponential bounds in the Euclidean norm, `secondMomentLength h` the second moment length.
+- **Point correlations.** `latticePoint R x` is the site `⌊R x⌋`, and `pointCumulant R t x` is `U_{R,n}(x)` of Section 8. `jointCumulant` is the sum over all partitions of the index set, so a site that occurs twice is counted twice.
 
-## How this release was checked
+Limits are written with Lean's `limUnder`, which has an arbitrary value if a limit does not exist. The limits for the zero-field correlations `stateCorr` are proved to exist in `tendsto_boxCorr`. Those for `criticalState` and `magneticLimit` exist by the first two clauses of Theorem 1.1, and those for `latticeMass`, at all small fields `h ≠ 0`, by Theorem 1.2. A sum that does not converge has the value 0 in Lean. In Corollaries 7.1 and 8.2 the limit of the ratio of the lengths is positive, so for all small `h > 0` neither sum in `secondMomentLength h` has the value 0 for this reason. The second moment of the covariance measure is stated to be finite.
 
-- `bash scripts/check.sh` exits with the three lines shown in [README.md](README.md).
-- For each of the 26 theorems, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` (see [AUDIT.md](AUDIT.md) for all 26; `PrintAxioms.lean` prints nine of them). For the theorems with the paper's inputs as hypotheses, this concerns the deduction; the hypotheses themselves are not proved.
-- Lean's kernel replay re-checked every declaration of the library.
-- The exported declarations were checked again in seven checker runs, and all seven passed: Lean's kernel in default and paranoid mode, Lean4Lean, con-leche, con-ron, and NanoDa (the bundled version and version 0.4.32, two runs of one implementation).
-- `lake comparator`, in standard mode, in `--paranoid` mode, and in standard mode with NanoDa 0.4.32, ended with `Your solution is okay!` each time.
+In Mathlib the image of a law under a map that is not measurable is an arbitrary value. The maps used here are continuous (`blockField_continuous` and `continuous_pullField` in `Lattice/FieldMaps.lean`), so `magneticLaw R t` is the law of `X_R` for `R ≥ 1`.
+
+## Differences from the text of the paper
+
+The statements are those of the paper. Lean says a little more in two places: the limit at `t = 0` is not Gaussian either, and in (1.2) the two events have a positive joint probability. Several proofs take another route.
+
+- **Theorem 1.1.** The laws are shown to be tight with one compact set of distributions, given by an integral kernel (`Lattice/OctantKernel.lean`, `Lattice/Tightness.lean`). They are identified by their characteristic functions, and the field is cut off far away (`Lattice/CharLimit.lean`).
+- **The gap.** It is proved for `t = 1` and carried to the other `t ≠ 0` by dilation and spin reversal (`Lattice/GapTransport.lean`).
+- **Theorem 1.3.** The derivatives converge by bounded holomorphic extensions (`Proofs/Extension.lean`), and the measure of the zeros is found from its Stieltjes transform (`Proofs/Inversion.lean`).
+- **Corollary 7.1.** The mass of the covariance measure comes from two bounds for the increase of the magnetization (`Lattice/Susceptibility.lean`).
+- **Corollary 8.2.** The paper uses the continuous density from Proposition 8.1. The Lean proof uses the covariance measure only. Its tails in time decay at the rate of the gap (`Lattice/TimeMarginal.lean`). Equality of the two lengths would force the exponential law, for which a ball of radius `r` has mass at most of order `r²`. The lower bound in (1.3) and `AverageRatioBound` give more mass (`Lattice/SmallBalls.lean`, `Lattice/StrictMoment.lean`).
+- **Proposition 8.1.** The bound of a moment by a sum over pairings, (2.13) of Huang's paper, is not cited but proved, with finite sets of edges (`Lattice/EdgeSets.lean`, `Lattice/PairingBound.lean`). Instead of holomorphic interpolations and the identity theorem the Lean proof uses that reflected moments are convex in the number of steps (`Lattice/ShiftBound.lean`). With the uniform moment bound, a shift of a group by `m` steps across a gap of order `R` costs at most a constant times `m / R` (`Lattice/PointShift.lean`). The derivatives in the field are taken for real fields (`Lattice/FieldDerivative.lean`).
+
+## Where the steps of the proof are
+
+| Paper | Lean file | What stands there |
+|---|---|---|
+| Section 2 | `Lattice/Averages.lean`, `Lattice/Scale.lean`, `Lattice/LocalLimit.lean` | the averages `A_r`, the scale `s_R`, uniqueness of the state |
+| (2.3), (3.2), Lemma 3.1 | `Lattice/Response.lean`, `Lattice/Interpolate.lean` | the magnetization at the magnetic scale, the oscillation bound in a constant field |
+| Lemma 3.2 | `Lattice/Contraction.lean`, `Lattice/MagneticContraction.lean` | contraction across a shell |
+| (1.2) | `Lattice/Mixing.lean`, `Lattice/MixingBound.lean`, `Lattice/UniformMixing.lean` | uniform mixing |
+| (1.3), (4.1) | `Lattice/PairLower.lean`, `Lattice/PairBounds.lean` | bounds for the pair covariance, the lattice mass |
+| Section 5 | `Lattice/LawLimit.lean`, `Lattice/LimitLaw.lean`, `Lattice/ReflectionPositive.lean`, `Lattice/MassGap.lean` | the limit law, its symmetries, reflection positivity, the gap |
+| Section 6 | `Lattice/MassUpper.lean`, `Lattice/BlockCovariance.lean`, `Lattice/PinnedRecursion.lean`, `Lattice/TwoShells.lean`, `Lattice/SharpBound.lean`, `Lattice/MassLimit.lean` | both bounds for the lattice mass, (6.1) |
+| Section 7 | `Lattice/Amplitude.lean`, `Lattice/Pressure.lean`, `Lattice/PartitionZeros.lean`, `Lattice/EquationOfState.lean`, `Lattice/CovarianceMeasure.lean` | the amplitude, the pressure, the zeros, the covariance measure |
+| Section 8, Appendix A | `Lattice/MomentBound.lean`, `Lattice/PointShift.lean`, `Lattice/PointConvergence.lean`, `Lattice/PointDensity.lean`, `Lattice/CumulantDecay.lean`, `Lattice/PointWeighted.lean`, `Lattice/LatticeSumRule.lean`, `Lattice/PointAssembly.lean` | the uniform moment bound, limits at single points, the density, exponential decay, the sum rule |
+
+## How to check
+
+`./scripts/check.sh` builds the library from the sources, scans them, and prints the axioms of the mapped declarations.
+
+Written with the help of AI.
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](../LICENSE).

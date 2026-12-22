@@ -1,29 +1,23 @@
-# Comparing the statements
+# Comparison of the statements
 
-`Challenge.lean` states the 26 theorems of `lean/IsingMag/Paper/Statements.lean` with their proofs left open. `comparator.json` lists them and permits only the axioms `propext`, `Classical.choice` and `Quot.sound`. `lake comparator` builds both sides in a sandbox. It checks that each listed theorem is proved in the library with exactly the challenge's statement, using only those axioms.
+- `Challenge.lean`: the seven main statements with all their definitions in one file, without proofs of the seven. Its only import is Mathlib.
+- `comparator.json`: the names of the seven theorems and the three permitted axioms.
+- `lakefile.toml`: the package file for the comparison.
+
+`lake comparator` checks that the library in `../lean` proves exactly these statements, with the same definitions and no other axioms.
 
 ## How to run
 
-1. Make a new folder. Copy into it `IsingMag.lean`, `IsingMag/`, `lean-toolchain` and `lake-manifest.json` from `lean/`, and `Challenge.lean`, `comparator.json` and `lakefile.toml` from this folder.
-2. In that folder, put the pinned toolchain's `bin` directory first on `PATH`:
+Put these files together in one new folder:
 
-       export PATH="$(lean --print-prefix)/bin:$PATH"
+- from `../lean`: `IsingMag/`, `IsingMag.lean`, `lean-toolchain`, `lake-manifest.json`,
+- from this folder: `Challenge.lean`, `comparator.json`, `lakefile.toml`.
 
-   then run
+Then run there:
 
-   ```sh
-   lake comparator --config=comparator.json
-   lake comparator --config=comparator.json --paranoid
-   ```
+```bash
+lake exe cache get
+lake comparator --config=comparator.json
+```
 
-   Each run ends with `Your solution is okay!`. The `--paranoid` run also checks the export with further kernels.
-
-## NanoDa 0.4.32
-
-`comparator.json` enables NanoDa, which the comparator runs as the `nanoda_bin` executable found on `PATH`. To name a NanoDa 0.4.32 binary explicitly instead, copy `comparator.json` to `comparator-nanoda.json` and replace the line `"enable_nanoda": true` by
-
-    "external_kernels": {"nanoda": ["/absolute/path/to/nanoda-0.4.32"]}
-
-with the path to your NanoDa 0.4.32 binary. Then run the two commands above with `--config=comparator-nanoda.json`.
-
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](../LICENSE).

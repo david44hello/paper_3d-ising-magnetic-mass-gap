@@ -8,9 +8,6 @@ public import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Sequences: log-convexity, the lattice mass, decay, the recursion, nonconstancy
 
-Proofs of the rows `sec4_logconvex_lower`, `eq_4_1_lattice_mass`, `sec6_1_logconvex_decay`,
-`sec6_2_recursion` and `cor_8_2_nonconstant`.
-
 The common tool is discrete convexity: if the increments `f (i + 1) - f i` of a real sequence are
 nondecreasing, then an increment over `n` steps is squeezed between `n` times the first and `n`
 times the last one-step increment.
