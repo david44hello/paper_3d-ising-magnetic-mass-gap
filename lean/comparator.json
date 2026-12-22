@@ -1,0 +1,20 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "IsingMag.magnetic_field",
+    "IsingMag.magnetic_length",
+    "IsingMag.equation_of_state",
+    "IsingMag.mass_convergence",
+    "IsingMag.amplitude_ratios",
+    "IsingMag.length_ratio_lt_one",
+    "IsingMag.point_limits"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

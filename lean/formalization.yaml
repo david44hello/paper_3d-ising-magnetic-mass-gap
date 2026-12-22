@@ -1,0 +1,169 @@
+version: v0.4
+project:
+  name: >-
+    Mass gap, correlation length and equation of state of the critical three-dimensional Ising
+    model in a magnetic field
+  description: >-
+    Seven compared theorems on the nearest-neighbour Ising model on Z^3 at its critical coupling in a
+    constant magnetic field h = t/s_R, where s_R^2 is the zero-field variance of a smoothed block
+    spin of size R. Given six printed results of T. C. Huang, written out as hypotheses:
+    (1) Theorem 1.1: the laws of growing cubes in the field have one limit for all boundary values, the
+    rescaled spin field X_R converges in law on tempered distributions, with all joint moments and connected correlations, to a limit Phi_t that
+    is Euclidean invariant, reflection positive and not Gaussian, and for t != 0 the time evolution
+    of Phi_t has a simple vacuum and the mass gap |t|^(1/(3-Delta)) m(1) with m(1) > 0. Here
+    1/2 < Delta < 3/4 is the spin dimension at zero field. (2) Theorem 1.2, for |t| in a compact
+    interval of (0, infinity): a relative mixing bound for events on two sets of spins, one of them in a
+    cube of radius at most R, at distances of at least a constant times R, two-sided bounds for the
+    covariance of two spins, and a correlation length along an axis of order R. It has the exponent
+    -1/(3-Delta) as h -> 0, and at fixed t != 0 both R times its inverse and R times the best Euclidean
+    decay rate converge to the gap. (3) Theorem 1.3: the
+    scaling limits M t^p and M t^(1+p)/(1+p), for t > 0, of the magnetization and of the increase
+    P(h) - P(0) of the pressure with all derivatives, p = Delta/(3-Delta), and the scaling near 0 of the
+    limiting measure of the zeros of the finite partition functions, which lie on the unit circle.
+    (4) Proposition 6.1: the exponential bound for the covariance at Euclidean distances of at least R: for
+    every rate below the gap one constant for all large R. (5) Corollary 7.1: two amplitude ratios as h
+    decreases to 0. (6) Corollary 8.2: the ratio of the second moment length and the exponential
+    correlation length has a limit strictly between 0 and 1 as h decreases to 0.
+    (7) Proposition 8.1, for t > 0 and n >= 2: the rescaled joint cumulants of n spins at the sites
+    floor(R x_i) converge locally uniformly at distinct points to a density of the connected n-point
+    function of Phi_t, and, with one point at the origin, in L^1 with an exponential weight. The integral
+    of the density over the other points is the derivative of order n - 1 of M t^p.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, math.PR, cond-mat.stat-mech]
+  msc2020: [82B20, 81T08, 82B27, 60K35]
+sources:
+- title: Any Magnetic Field Opens a 3D Ising Mass Gap and Pins Down Critical Exponents
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25316113
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25316113
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The DOI is the concept DOI for all versions. The compared theorems are
+    Theorems 1.1, 1.2 and 1.3, Propositions 6.1 and 8.1 and Corollaries 7.1 and 8.2.
+- title: Construction of the three-dimensional Ising conformal field theory
+  authors: [T. C. Huang]
+  id: https://hexagonmath.org/2612.02399v1
+  type: paper
+  location: https://hexagonmath.org/2612.02399v1
+  relationship: other
+  note: >-
+    Preprint, December 2026 (T. C. Huang is named as contributor). Source of all hypotheses.
+    ZeroFieldMoments and ZeroFieldLimit are Theorem 1.1 (ZeroFieldMoments is the part that Theorem 1.3
+    uses), PlusBoundaryBound is the upper bound of Theorem 14.4, PairAverageBound is (4.20),
+    AverageRatioBound is (7.12), ConditionalOdds is Corollary 14.7 with (14.19) for finite free
+    subgraphs with arbitrary fields, and OscillationBound is (15.9) for fields of finite support.
+- title: A New Correlation Inequality for Ising Models with External Fields
+  authors: [Jian Ding, Jian Song, Rongfeng Sun]
+  id: arXiv:2107.09243v3
+  type: paper
+  location: https://arxiv.org/abs/2107.09243v3
+  relationship: other
+  note: >-
+    The library proves Theorem 1.1 of this paper for finite fields, by the induction of the authors on
+    the number of vertices (dingSongSunComparison). It is not a hypothesis.
+- title: Correlations in Ising Ferromagnets. I
+  authors: [R. B. Griffiths]
+  id: 10.1063/1.1705219
+  type: paper
+  location: https://doi.org/10.1063/1.1705219
+  relationship: background
+  note: >-
+    Journal of Mathematical Physics 8 (1967), 478-483. The library proves the correlation inequalities
+    that it uses.
+related_formalizations:
+- id: https://github.com/david44hello/paper_3d-ising-magnetic-mass-gap/tree/v2/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 2 of the paper. They prove deductions about abstract
+    interfaces, among them the finite Lee-Yang theorem and the limits with all derivatives, which the
+    present library reuses. The present library defines the Ising model, its states and the field
+    concretely, and assumes no step of the paper.
+status:
+  completeness: conditional
+  scope: >-
+    The compared theorems are all numbered theorems, propositions and corollaries of the paper, with all
+    their clauses. Lemmas 3.1 and 3.2 are steps of the proof, and the library proves its own versions of
+    them. The six cited results of T. C. Huang are hypotheses of the theorems and are not proved here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    (1) The gap is stated through the Hilbert space of reflection positivity and a semigroup T(u) of
+    symmetric contractions: the invariant vectors are the multiples of the vacuum, and on the orthogonal
+    complement of the vacuum the norm of T(u) is exactly exp(-m u). The generator is not constructed as an
+    unbounded operator. (2) Tempered distributions carry the topology of pointwise convergence. (3) The
+    number m(1) and the amplitude M appear in several theorems, each time after an existential
+    quantifier. The library proves that they are the same numbers (mass_gap_unique,
+    tendsto_boxMean_stateMagnetization). (4) Lean says that the field is not Gaussian also for t = 0.
+    (5) Corollary 8.2 has another proof than in the paper. It uses the covariance measure and a lower bound
+    for the mass of small balls instead of the continuous density of Proposition 8.1. (6) In the proof of
+    Proposition 8.1 reflection positivity and a convexity argument take the place of the holomorphic
+    interpolation, and the pairing bound for finite Ising models is proved and not cited.
+    WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "The statements were compared with the paper, and the proofs were checked with Lean's kernel and lake comparator."
+alignment:
+  namespace: IsingMag
+  statements:
+  - source: >-
+      Theorem 1.1, for all real t, given ZeroFieldLimit, PlusBoundaryBound, PairAverageBound,
+      AverageRatioBound, ConditionalOdds and OscillationBound at the critical coupling. One infinite-volume
+      state for all boundary values, convergence in law with all joint Schwartz moments and connected
+      correlations, the limit at t = 0, Euclidean invariance, reflection positivity, not Gaussian, and
+      for t != 0 a simple vacuum and the gap |t|^(1/y_h) m(1) > 0.
+    lean: IsingMag.magnetic_field
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Theorem 1.2, for |t| in a compact subinterval of (0, infinity), given the same hypotheses. The
+      mixing bound (1.2) with both values of q_U, the bounds (1.3), for large R the order of the
+      correlation length, its exponent, and at fixed t != 0 the two limits equal to the gap of Theorem 1.1.
+    lean: IsingMag.magnetic_length
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Theorem 1.3, given ZeroFieldMoments and PlusBoundaryBound at the critical coupling. Both limits in
+      (1.4), locally uniformly for t > 0 with all derivatives, regular variation of the magnetization, and
+      the scaling of the thermodynamic Lee-Yang measure near 0.
+    lean: IsingMag.equation_of_state
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Proposition 6.1, for t != 0, given the hypotheses of Theorem 1.1. The limit of R times the lattice
+      mass, the bound (6.1) for every rate below the gap and all large R, and the limit of R times the
+      best decay rate in all directions.
+    lean: IsingMag.mass_convergence
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Corollary 7.1, given the hypotheses of Theorem 1.1. The covariance measure of the field at t = 1, its
+      mass M p, and both limits as h decreases to 0.
+    lean: IsingMag.amplitude_ratios
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Corollary 8.2, given the hypotheses of Theorem 1.1. The limiting ratio of Corollary 7.1 is strictly
+      less than one, and it is positive.
+    lean: IsingMag.length_ratio_lt_one
+    module: RegistryChallenge
+    status: proved
+  - source: >-
+      Proposition 8.1, for t > 0 and n = k + 1 points with k >= 1, given the hypotheses of Theorem 1.1. Local
+      uniform convergence at distinct points, the density of the joint cumulants of the field on products of
+      Schwartz functions, convergence in L^1 with an exponential weight, and the sum rule (8.1) with the
+      amplitude M of Theorem 1.3.
+    lean: IsingMag.point_limits
+    module: RegistryChallenge
+    status: proved
